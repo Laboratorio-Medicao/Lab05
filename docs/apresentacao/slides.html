@@ -75,7 +75,7 @@
     <li>Reunião com o gestor do atendimento da PBH</li>
     <li><b>Pergunta:</b> para um mesmo serviço, o canal muda o tempo e a taxa de encerramento?</li>
     <li>Estudo observacional com dados abertos da PBH, de mai/2020 a jul/2023</li>
-    <li>Integrantes A, B e C · Laboratório de Experimentação de Software, PUC Minas, 2026/2</li>
+    <li>Marcos Alberto Ferreira Pinto, Guilherme Vieira e Arthur Soares · Laboratório de Experimentação de Software, PUC Minas, 2026/2</li>
   </ul>
   <div class="rodape"><span></span><span class="num"></span></div>
 </section>
@@ -87,9 +87,9 @@
     <li><b>Real:</b> o Portal de Serviços roda sobre SYDLE ONE (pacotes <code>@sydle/*</code>, rodapé "Powered by SYDLE")</li>
     <li><b>Em operação:</b> no ar desde 12/05/2020</li>
     <li><b>Alto impacto:</b> 1.492 serviços catalogados, 1.118 solicitáveis pela internet (PBH, 05/10/2026)</li>
-    <li>496.956 solicitações de jan a out/2023, somando os quatro canais (PBH, 27/12/2023)</li>
-    <li>2.315.560 habitantes em Belo Horizonte (IBGE, Censo 2022)</li>
-    <li class="alerta"><b>Ressalva:</b> os números de volume são autodeclarados pela PBH</li>
+    <li>496.956 solicitações de jan a out/2023 nos quatro canais (PBH, 27/12/2023) · 2.315.560 habitantes (IBGE, Censo 2022)</li>
+    <li><b>O que medimos:</b> o tempo de ciclo do atendimento que o software suporta, não a velocidade técnica dele. Software × software: <b>Portal × APP</b>; 156 e Presencial são referência</li>
+    <li class="alerta"><b>Ressalva:</b> volumes autodeclarados pela PBH; o tempo depende do órgão executor (K6)</li>
   </ul>
   <div class="rodape"><span></span><span class="num"></span></div>
 </section>
@@ -100,7 +100,7 @@
   <ul class="l">
     <li>Antes: experimento com 32 participantes; inviável para o grupo</li>
     <li>Agora: dados abertos de operação, mesmo objeto</li>
-    <li class="alerta"><b>Sem registro de aprovação do professor</b> (P15, P16)</li>
+    <li><b>Ideia aprovada pelo professor em aula</b> (sem registro escrito); desenho sem validação específica (P15, P16)</li>
     <li><b>GQM:</b> Q1 tempo · Q2 proporção · Q3 mesmo serviço · Q4 maiores diferenças</li>
     <li>Relevante só se p &lt; 0,05 (Holm) <b>e</b> efeito ao menos pequeno</li>
     <li>Hipóteses escritas após os resultados (C6)</li>
@@ -113,14 +113,14 @@
   <h1>Não é um experimento: é observacional retrospectivo</h1>
   <div class="grade">
     <div class="chip"><b>Natureza:</b> aplicada<small>serviço público em produção</small></div>
-    <div class="chip"><b>Objetivos:</b> descritiva e exploratória-comparativa<small>compara, mas só mede associação</small></div>
+    <div class="chip"><b>Objetivos:</b> descritiva (+ exploratória)<small>compara canais, mas só mede associação; não é explicativa</small></div>
     <div class="chip"><b>Abordagem:</b> quantitativa<small>todas as medidas são numéricas</small></div>
-    <div class="chip"><b>Procedimentos:</b> documental; <i>ex post facto</i><small>dados já existentes, sem intervenção</small></div>
-    <div class="chip"><b>Tempo:</b> coorte retrospectiva<small>seguimento até encerrar ou o corte; 3 anos juntos</small></div>
-    <div class="chip"><b>Controle:</b> estatístico, por serviço<small>canal autosselecionado; serviço como estrato</small></div>
-    <div class="chip larga"><b>Nível de evidência:</b> associação, não causa<small>o efeito some em grande parte ao controlar o serviço</small></div>
+    <div class="chip"><b>Procedimentos:</b> documental<small>registros de operação, sem intervenção</small></div>
+    <div class="chip"><b>Tempo:</b> longitudinal (retrospectivo)<small>38 meses; cada pedido acompanhado até encerrar; anos juntos</small></div>
+    <div class="chip"><b>Controle:</b> não experimental<small>canal autosselecionado; serviço como estrato (controle estatístico)</small></div>
+    <div class="chip larga"><b>Nível de evidência:</b> intermediária, no limite inferior<small>há comparação, mas sem manipulação; o efeito some em grande parte ao controlar o serviço: associação, não causa</small></div>
   </div>
-  <p class="sub">O canal não foi atribuído. Revisão: "longitudinal" virou coorte retrospectiva.</p>
+  <p class="sub">O canal não foi atribuído. Opções da Aula 8.</p>
   <div class="rodape"><span></span><span class="num"></span></div>
 </section>
 
@@ -166,19 +166,20 @@
   </table>
   <ul class="l" style="margin-top:22px">
     <li class="alerta">Presencial: 44.391 de 50.057 pedidos são recursos à JARI</li>
+    <li>O 156 leva 20 dias porque atende outros serviços (68, contra mais de 360 nos digitais)</li>
   </ul>
   <div class="rodape"><span></span><span class="num"></span></div>
 </section>
 
 <!-- 8. A diferença está no serviço (C, 1:30 com o slide 9) -->
 <section class="slide" data-bloco="6" data-quem="C" data-tempo="1:30">
-  <h1>A diferença vem sobretudo do serviço, não do canal</h1>
+  <h1>Controlar o serviço muda a leitura, de formas diferentes</h1>
   <div class="cols">
     <div class="txt">
       <ul class="l">
-        <li>No mesmo serviço, efeito <b>cerca de 10 vezes menor</b></li>
-        <li>V de Cramér (0 a 1): 0,040 contra 0,46 global</li>
-        <li><b>Por quê:</b> confusão pelo tipo de serviço</li>
+        <li><b>Proporção:</b> V de Cramér cai de 0,51 para 0,040, mas <b>quase tudo é o Presencial (JARI)</b>; sem ele, de 0,056 para 0,040</li>
+        <li><b>Tempo:</b> ε² cai de 0,123 para 0,005 <b>mesmo sem o Presencial</b>: cada canal atende serviços diferentes</li>
+        <li><b>Por quê:</b> confusão pelo tipo de serviço (mesmos serviços; ordem de grandeza)</li>
       </ul>
     </div>
     <div class="fig">
@@ -237,6 +238,7 @@
     <li>Que o Presencial encerra menos ou é mais lento no mesmo serviço</li>
     <li class="alerta"><b>Encerrada não é resolvida:</b> é encerramento administrativo (K1; McNamara: medimos o que é fácil)</li>
     <li>Que os "dias de espera por ano" sejam economia de tempo</li>
+    <li>Que o Portal ou o APP sejam "rápidos" ou "lentos" como software: o tempo é do processo (K6)</li>
     <li>Nada fora de BH, de mai/2020 a jul/2023 e dos serviços com ao menos 2 canais comparáveis</li>
   </ul>
   <div class="rodape"><span></span><span class="num"></span></div>
@@ -244,11 +246,11 @@
 
 <!-- 13. Ameaças (B, 0:45 com o slide 14) -->
 <section class="slide" data-bloco="9" data-quem="B" data-tempo="0:45">
-  <h1>Ameaças à validade: 20, dos 4 tipos</h1>
+  <h1>Ameaças à validade: 21, dos 4 tipos</h1>
   <div class="grade alta">
     <div class="chip"><b>Conclusão (C1 a C7):</b> n da ordem de 10<sup>6</sup>; um serviço domina (C2); hipóteses escritas depois dos resultados (C6)</div>
     <div class="chip"><b>Interna (I1 a I4):</b> confusão pelo serviço (I1); autosseleção do canal (I2); pedidos recentes ainda abertos (I3)</div>
-    <div class="chip"><b>Construto (K1 a K5):</b> encerrada não é resolvida (K1); o corte de observação é um proxy (K3)</div>
+    <div class="chip"><b>Construto (K1 a K6):</b> encerrada não é resolvida (K1); tempo do órgão executor, não do software (K6)</div>
     <div class="chip"><b>Externa (E1 a E4):</b> só BH, mai/2020 a jul/2023 (E1); poucos serviços comuns com o Presencial (E3)</div>
   </div>
   <p class="destaque">As mais sérias: I1, C2, K1 e E1. Nenhuma é tratada como resolvida.</p>
@@ -286,10 +288,10 @@
 <section class="slide" data-bloco="11" data-quem="A" data-tempo="0:30">
   <h1>Recomendação ao gestor e o que falta</h1>
   <ul class="l">
-    <li><b>Gestão:</b> a diferença <b>global</b> está em qual serviço cada canal atende; investigar primeiro Tapa-Buraco, Iluminação Pública e JARI</li>
+    <li><b>Gestão:</b> a diferença <b>global</b> está em boa parte em qual serviço cada canal atende; investigar primeiro Tapa-Buraco, Iluminação Pública e JARI</li>
     <li><b>Cidadão:</b> Portal e APP, pouca diferença; o 156 é um pouco mais lento</li>
     <li><b>Cautela (Goodhart, leitura nossa):</b> se a taxa de encerramento virar meta, acompanhar também a resolução. Encerrar não é resolver.</li>
-    <li class="alerta"><b>Pendente:</b> professor aprovar a mudança e o desenho (P15, P16)</li>
+    <li class="alerta"><b>Pendente:</b> validação específica do desenho; registro escrito da aprovação (P16, P15)</li>
   </ul>
   <div class="rodape"><span></span><span class="num"></span></div>
 </section>

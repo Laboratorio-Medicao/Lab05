@@ -45,7 +45,7 @@ apesar de o cabeçalho dizer `YYYY-MM-DD` em todos.
 | Ind Tp Pbh App | "Se o serviço está disponível no Aplicativo PBH APP" | Descartada: é atributo do serviço, **não** o canal usado |
 | Nivel Acesso | Público, restrito ou sigiloso | Descartada (99,3% "Restrito"; sem uso na análise) |
 
-A leitura usa **lista branca**: só as 8 colunas mantidas são carregadas. As demais nunca chegam à memória nem a disco.
+A leitura usa **lista branca**: só as 8 colunas mantidas são carregadas. As demais não são carregadas nem gravadas na base. **Atenção:** o CSV bruto é baixado inteiro (a fonte não permite escolher colunas) e contém endereço e coordenadas; ele fica só em pasta temporária (apagada ao final) ou no cache externo de `--cache-dir`. Ver `docs/evidencias/etica_robots_ckan.md` §5.
 
 ## 3. Canais (`Canal Captacao` → `canal`)
 

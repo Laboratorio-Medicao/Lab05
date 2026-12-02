@@ -3,7 +3,7 @@
 Laboratório de Experimentação de Software · Engenharia de Software · PUC Minas (Campus Lourdes, noite, 2026/2) · Professor: Danilo Maia
 Atualizado em **25/11/2026** · Metodologia **v3.0** (dados abertos; sem participantes)
 
-> **Leia primeiro:** [FONTE_DA_VERDADE.md](./FONTE_DA_VERDADE.md) (referência central) e [docs/metodologia.md](./docs/metodologia.md).
+> **Leia primeiro:** [docs/metodologia.md](./docs/metodologia.md), [docs/decisoes.md](./docs/decisoes.md) (decisões, pendências e divergências) e [LAB05_FONTE_DA_VERDADE.md](./LAB05_FONTE_DA_VERDADE.md) (requisitos do enunciado).
 
 ## O que é o projeto
 
@@ -33,7 +33,7 @@ descarta as colunas de endereço na leitura, gera a base anonimizada, analisa e 
 
 | Variação | Comando |
 |---|---|
-| Guardar os CSVs para não baixar de novo (pasta fora do repo) | `python scripts/pipeline.py --cache-dir ~/.cache/lab05` |
+| Guardar os CSVs para não baixar de novo (pasta fora do repo). **Os CSVs brutos têm endereço e coordenadas: apague a pasta ao terminar** (`rm -rf ~/.cache/lab05`) | `python scripts/pipeline.py --cache-dir ~/.cache/lab05` |
 | Usar CSVs já baixados (sem rede) | `python scripts/pipeline.py --entrada ~/pasta_com_csvs` |
 | Só a análise, a partir da base pronta | `python scripts/pipeline.py --base dados/processados/solicitacoes_analiticas.csv.gz` |
 | Outros parâmetros | `--horizonte-dias 90` `--min-celula 30` |
@@ -59,7 +59,7 @@ O pipeline recusa pastas de CSV bruto dentro do repositório (os originais têm 
 
 ```
 Lab05/
-├── README.md · FONTE_DA_VERDADE.md · requirements.txt
+├── README.md · LAB05_FONTE_DA_VERDADE.md · LAB05_AUDITORIA_COMPLETA.md · requirements.txt
 ├── scripts/
 │   ├── config.py         ← fonte, mapa de canais, lista branca de colunas, parâmetros
 │   ├── coleta.py         ← download via API do CKAN (1 req/s, fora do repo)
@@ -80,19 +80,19 @@ Lab05/
 ## Regras do grupo
 
 1. **Nunca** versionar CSV bruto da PBH (tem endereço e coordenadas) nem colunas de localização.
-2. Respeitar o limite de 1 requisição por segundo ao CKAN (já implementado) e identificar o acesso (user-agent).
+2. Respeitar o limite de 1 requisição por segundo ao CKAN (já implementado), identificar o acesso (user-agent) e conferir o `robots.txt` antes de rodar de novo (`docs/evidencias/etica_robots_ckan.md`).
 3. **Não inventar** números, fontes, aprovações ou resultados; o que não foi comprovado fica como pendência.
-4. Qualquer mudança em horizonte, mínimo por célula, definições ou testes é decisão metodológica: registrar na [FONTE_DA_VERDADE](./FONTE_DA_VERDADE.md) §19.
+4. Qualquer mudança em horizonte, mínimo por célula, definições ou testes é decisão metodológica: registrar em [docs/decisoes.md](./docs/decisoes.md) §5.
 5. Não interpretar as "situações" de atendimento nem os canais "Integração entre Sistemas"/"Origem Interna" além do que a PBH documenta.
 
-## Pendências principais (detalhes na FONTE_DA_VERDADE §14)
+## Pendências principais (detalhes em docs/decisoes.md §3)
 
 | ID | Pendência | Quem |
 |---|---|---|
-| P15 | Professor aprovar a mudança de metodologia (dados abertos no lugar de participantes) | Grupo leva ao professor |
-| P16 | Professor validar as decisões de desenho: coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço | Professor |
+| P15 | Mudança de metodologia (dados abertos no lugar de participantes): **aprovada verbalmente em aula** (informado pelo grupo); registro escrito opcional | Grupo |
+| P16 | Decisões de desenho sem validação específica do professor: coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço | Professor |
 | P17 | Confirmar com a PBH (SUMOG) se existem dados posteriores a jul/2023 e o significado dos canais/situações não documentados | Grupo |
 | P13 | Datas reais de S02, S03 e entrega final | Grupo |
-| P14 | Link do repositório / GitHub Projects; nomes completos dos integrantes | Grupo |
+| P14 | Links e nomes preenchidos (nomes do perfil do GitHub); confirmar nomes completos | Grupo |
 
-Falta para a entrega: revisão do trio (interpretação, ameaças, impacto, categorias e conclusões), nomes e links (P14), resposta do professor (P15, P16) e o ensaio da apresentação de 10 minutos. O rascunho do documento final está em `docs/documento_final.md` (falta a versão de entrega, #31) e o material da apresentação em `docs/apresentacao/` (#32).
+Falta para a entrega: revisão do trio (`docs/revisao_trio.md`), confirmação dos nomes (P14), validação do desenho (P16) e registro escrito da aprovação (P15, opcional) e o ensaio da apresentação de 10 minutos. O rascunho do documento final está em `docs/documento_final.md` (falta a versão de entrega, #31) e o material da apresentação em `docs/apresentacao/` (#32).

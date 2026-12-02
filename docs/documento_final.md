@@ -1,24 +1,30 @@
 # Canais de atendimento da PBH: tempo e taxa de encerramento
 
-**Autores:** Integrante A, Integrante B, Integrante C <!-- PREENCHER P14: nomes completos e papéis (a FONTE só tem os primeiros nomes, não confirmados) -->
+**Autores:** Marcos Alberto Ferreira Pinto (A, Planejamento e Método) · Guilherme Vieira (B, Instrumentação e Operação) · Arthur Soares (C, Análise e Impacto)
 
 **Disciplina:** Laboratório de Experimentação de Software, PUC Minas, 2026/2 · **Professor:** Danilo Maia
 
-**Rascunho de 25/11/2026** · Repositório `Laboratorio-Medicao/Lab05` <!-- PREENCHER P14: link do repositório e do GitHub Projects -->
+**Versão de 02/12/2026** · Repositório: https://github.com/Laboratorio-Medicao/Lab05 · GitHub Projects: https://github.com/orgs/Laboratorio-Medicao/projects/1
 
-> **Estado deste texto.** Rascunho **sem revisão do trio**. A mudança de metodologia (de experimento com participantes para dados abertos de operação) e as decisões de desenho (coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço) **ainda não foram aprovadas pelo professor** (P15 e P16, abertas).
+> **Estado deste texto.** Versão de entrega de 02/12/2026. A revisão cruzada do trio está registrada em `docs/revisao_trio.md`; **enquanto esse registro não estiver preenchido, o texto não foi revisado pelo grupo**. A mudança de metodologia (de experimento com participantes para dados abertos de operação) foi apresentada em aula e o professor aprovou a ideia (informado pelo grupo; sem registro escrito, P15). As decisões de desenho (coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço) não tiveram validação específica (P16).
 
 <!-- fonte: interpretacao_resultados §1; conclusoes_limitacoes §1 -->
 ## Resumo
 
 A Prefeitura de Belo Horizonte (PBH) atende o cidadão por quatro canais: Portal de Serviços, PBH APP, Telefone 156 e atendimento presencial (BH Resolve). Este estudo pergunta se, **para um mesmo serviço**, o tempo de encerramento e a proporção de solicitações encerradas diferem conforme o canal. É uma análise observacional retrospectiva dos dados abertos de operação da PBH (CKAN, licença CC-BY): 1.480.736 solicitações criadas de maio/2020 a julho/2023, das quais 1.042.926 entram na análise principal.
 
-Sem controlar o serviço, os canais parecem muito diferentes. No mesmo serviço, o efeito típico é cerca de 10 vezes menor: a diferença vem sobretudo de **qual serviço** cada canal atende. Portal e PBH APP são parecidos, com leve vantagem do APP; o Telefone 156 é mais lento na maioria dos serviços em comum, de forma desprezível. O Presencial é **inconclusivo**: um serviço (recurso à JARI) domina a proporção e outro (Tapa-Buraco) define o sinal do tempo. Tudo é **associação, não causa**, e "encerrada" é encerramento administrativo, não prova de que o problema foi resolvido.
+Sem controlar o serviço, os canais parecem muito diferentes. Controlar o serviço reduz muito o efeito, por motivos diferentes: na proporção encerrada, a diferença global vem quase toda do Presencial (recurso à JARI); no tempo, vem da mistura de serviços de cada canal, inclusive entre Portal, APP e 156. Portal e PBH APP são parecidos, com leve vantagem do APP; o Telefone 156 é mais lento na maioria dos serviços em comum, de forma desprezível. O Presencial é **inconclusivo**: um serviço (recurso à JARI) domina a proporção e outro (Tapa-Buraco) define o sinal do tempo. Tudo é **associação, não causa**, e "encerrada" é encerramento administrativo, não prova de que o problema foi resolvido.
 
-<!-- fonte: S01_criterios §1, §8; FONTE §4.1 -->
+<!-- fonte: S01_criterios §1, §8; decisoes §1 -->
 ## 1. Introdução e objeto de estudo
 
-O objeto é o **ecossistema de atendimento ao cidadão da PBH**: o Portal de Serviços (plataforma SYDLE ONE, parte da plataforma unificada BH Digital), o aplicativo PBH APP, a Central telefônica 156 e o atendimento presencial no BH Resolve. O estudo não usa código-fonte: observa o serviço pelas solicitações que a PBH publica como dados abertos.
+O **software estudado** é o **Portal de Serviços da PBH (plataforma SYDLE ONE) e o aplicativo PBH APP**, ambos parte da plataforma unificada BH Digital. O estudo não usa código-fonte: observa esse software **em operação**, pelas solicitações que ele registra e que a PBH publica como dados abertos.
+
+**Por que os outros canais entram.** O Telefone 156 e o atendimento presencial (BH Resolve) **não são o objeto**; são **canais de comparação**. Eles entram porque registram as solicitações no **mesmo sistema** (a base traz uma coluna de canal de captação) e permitem perguntar se o resultado de um pedido muda conforme a porta de entrada. Os resultados sobre o 156 e o Presencial descrevem o que a base registra para esses canais, e não são conclusões sobre software.
+
+**Que atributo do software é medido.** O atributo é o **tempo de ciclo do processo de atendimento que o Portal e o app suportam** (da criação ao encerramento da solicitação) e a proporção encerrada em até 90 dias: um atributo **externo, de processo**, medido por dados de operação, análogo ao lead time. Esse tempo **não é desempenho técnico do software** (latência, disponibilidade): depende sobretudo do **órgão municipal que executa o serviço**. Por isso o estudo não atribui o tempo ao software; ele pergunta se, **no mesmo serviço**, a porta de entrada se associa a tempos diferentes. O contraste **software × software** é Portal × PBH APP (o mesmo serviço, dois softwares); Telefone 156 e Presencial são **referências de contexto**. O resultado desse contraste é uma diferença **desprezível** (Seção 6.2), o que também informa o gestor: no mesmo serviço, o software de entrada pesa pouco no tempo até o encerramento (ameaça K6).
+
+**Por que isto atende ao enunciado.** O enunciado pede software real, em operação e de alto impacto (§1, §2a) e lista, entre os caminhos possíveis, "analisar dados de operação", com o exemplo "dados abertos de atendimento de serviços digitais do governo" (§2b). O estudo segue esse caminho: o objeto de pesquisa é o software em funcionamento (o Portal e o app), não um repositório do GitHub. A **evidência de que o software está em operação** é de 2026 (Tabela 1); o **período dos dados** é outro, de maio/2020 a julho/2023, o único que a PBH publica. Por isso as conclusões valem para esse período (ameaça E1) e não afirmam nada sobre o desempenho atual.
 
 O enunciado exige software real, em operação e de alto impacto, com números e fontes. A Tabela 1 resume as evidências, conferidas em 20/11/2026 (detalhes e capturas em `docs/evidencias/S01_criterios_do_software.md`).
 
@@ -41,7 +47,7 @@ A pergunta: **para um mesmo serviço, existem diferenças no tempo de encerramen
 
 ### 2.1 O caminho escolhido e por que mudou
 
-O enunciado lista "analisar dados de operação" entre os caminhos. A proposta inicial (S01) previa um experimento com 32 participantes comparando celular e computador, com sessões presenciais, o que exigia recrutar e moderar dezenas de sessões: uma sobrecarga incompatível com o grupo. A nova abordagem usa **dados abertos reais de operação**, sem participantes; o objeto é o mesmo, e os critérios da Tabela 1 continuam válidos. **Não há registro de que o professor tenha aprovado a mudança** (P15).
+O enunciado lista "analisar dados de operação" entre os caminhos. A proposta inicial (S01) previa um experimento com 32 participantes comparando celular e computador, com sessões presenciais, o que exigia recrutar e moderar dezenas de sessões: uma sobrecarga incompatível com o grupo. A nova abordagem usa **dados abertos reais de operação**, sem participantes; o objeto é o mesmo, e os critérios da Tabela 1 continuam válidos. **O professor aprovou a ideia em aula** (informado pelo grupo; **sem registro escrito**, P15).
 
 ### 2.2 Objetivo, perguntas e métricas (GQM)
 
@@ -58,7 +64,7 @@ No template de Basili: **analisar** as solicitações registradas no BH Digital,
 
 ### 2.3 Variáveis e hipóteses
 
-A **unidade de análise** é a solicitação, sem sujeitos humanos. O **fator** é o canal (quatro níveis). As **variáveis dependentes** são o tempo de encerramento em dias (razão, só das encerradas) e "encerrada em até 90 dias" (nominal binária). O **controle** é a estratificação por serviço. **Parâmetros fixos:** horizonte de 90 dias, mínimo por célula serviço × canal de 30 registros elegíveis para a proporção e 30 encerradas para o tempo, e α = 0,05 (decisões do grupo, P16 pendente). Ficam **sem controle** urgência e perfil do solicitante, região (descartada por privacidade), ano e mudanças de plataforma.
+A **unidade de análise** é a solicitação, sem sujeitos humanos. O **fator** é o canal (quatro níveis). As **variáveis dependentes** são o tempo de encerramento em dias (razão, só das encerradas) e "encerrada em até 90 dias" (nominal binária). O **controle** é a estratificação por serviço. **Parâmetros fixos:** horizonte de 90 dias, mínimo por célula serviço × canal de 30 registros elegíveis para a proporção e 30 encerradas para o tempo, e α = 0,05 (decisões do grupo, sem validação específica do professor, P16). Ficam **sem controle** urgência e perfil do solicitante, região (descartada por privacidade), ano e mudanças de plataforma.
 
 As H1 são bicaudais. **H-Q1 e H-Q2** (globais, sem ajuste): o tempo e a proporção encerrada em até 90 dias não diferem entre os quatro canais (Kruskal–Wallis; qui-quadrado r×2). **H-Q3p e H-Q3t** (por par A × B, entre serviços): OR de Mantel–Haenszel igual a 1 (CMH); tempos sem diferença estocástica dentro dos serviços (van Elteren); e, nos testes dos sinais, mesma chance de cada canal levar vantagem num serviço. **H-S e H-O** (por serviço): sem diferença entre canais na proporção (qui-quadrado ou Fisher no par; qui-quadrado r×2 com 3 canais ou mais) nem, em teste separado, no tempo (Mann–Whitney; Kruskal–Wallis para 3 canais ou mais).
 
@@ -69,9 +75,9 @@ Q1 é descritiva (H-Q1 é só o teste global, sem ajuste pelo serviço); Q4 é e
 <!-- fonte: dicionario §1–§6; metodologia §5; verificacao_pipeline -->
 ## 3. Dados e instrumentação
 
-**Fonte.** O conjunto "Solicitações dos cidadãos, por meio dos canais de atendimento da PBH", no CKAN da PBH (licença CC-BY, SUMOG), tem 10 CSVs e um dicionário em PDF (de 25/07/2023). A **cobertura real é de maio/2020 a julho/2023**: não há 2024 a 2026, o que a proposta inicial supunha e a fonte desmentiu (divergência D11 da FONTE_DA_VERDADE).
+**Fonte.** O conjunto "Solicitações dos cidadãos, por meio dos canais de atendimento da PBH", no CKAN da PBH (licença CC-BY, SUMOG), tem 10 CSVs e um dicionário em PDF (de 25/07/2023). A **cobertura real é de maio/2020 a julho/2023**: não há 2024 a 2026, o que a proposta inicial supunha e a fonte desmentiu (divergência D11, `docs/decisoes.md` §4).
 
-**Ética e privacidade.** O acesso usa a API do CKAN, com user-agent identificado e **1 requisição por segundo**, como o enunciado exige; o Portal não é acessado de forma automatizada. As colunas de endereço e localização (logradouro, número, bairro, regional, coordenadas) são **descartadas na leitura**, por lista branca, e nunca chegam à memória nem ao disco; o Id é pseudonimizado; os CSVs brutos ficam fora do repositório. Testes automatizados (74 passando) cobrem essas garantias.
+**Ética e privacidade.** O estudo não tem participantes: consentimento e uso de contas reais não se aplicam. O acesso usa a API do CKAN, com user-agent identificado e **1 requisição por segundo**, como o enunciado exige; o Portal de Serviços não é acessado de forma automatizada. Em 02/12/2026 conferimos o `robots.txt` do CKAN (só `/datastore/dump/` e `*/resource/*/view/` são vedados) e as URLs usadas (API e `/download/`): são compatíveis. A licença do dataset é CC-BY (atribuição na referência 8); não localizamos termos de uso do portal de dados além dela (`docs/evidencias/etica_robots_ckan.md` §1–§3). **Dados pessoais:** os CSVs originais têm endereço e coordenadas das solicitações e só podem ser baixados inteiros; o pipeline lê só 8 colunas (lista branca), **não carrega nem grava** o endereço na base, pseudonimiza o Id (SHA-256 truncado, **sem sal**) e apaga o CSV bruto ao final, exceto com `--cache-dir`. Os arquivos brutos, que são públicos mas contêm localização, passam pelas máquinas dos integrantes, e a base e os brutos ficam fora do git. Testes automatizados (74 passando) cobrem essas garantias. Em 24/11/2026 foram gerados 8 relatórios Lighthouse sobre o Portal, que tem `Disallow: /`, antes de haver aceite do professor; pertencem à metodologia descontinuada, estão arquivados e **não entram na análise**.
 
 **Tratamento.** O pipeline (`python scripts/pipeline.py`) converte os dois formatos de data, normaliza os canais, remove duplicatas, classifica cada registro (**encerrada**, **aberta** ou **inconsistente**), calcula o tempo e gera tabelas e gráficos. **Aberta nunca recebe tempo 0**; os inconsistentes são excluídos e contados. A base tem 460 serviços distintos. A análise principal usa só canais comparáveis e seguimento de pelo menos 90 dias até o corte de observação (a coorte madura, para as recentes não parecerem "abertas" por falta de tempo). O corte é um proxy: a PBH não publica a data de extração, e usa-se a maior data de encerramento de cada arquivo.
 
@@ -96,17 +102,17 @@ O laboratório se chama "Experimento Final", mas o estudo **não é um experimen
 
 **Tabela 4.** Classificação em sete categorias.
 
-| Categoria | Classificação | Justificativa |
+| Categoria | Classificação (Aula 8) | Justificativa |
 |---|---|---|
 | Natureza | Aplicada | Gestão de um serviço público em produção |
-| Objetivos | Descritiva e exploratória-comparativa | Q1 e Q4 descrevem; Q2 e Q3 comparam, mas só medem associação, sem mecanismo causal |
+| Objetivos | Descritiva, com componente exploratório | Q1 e Q4 descrevem; Q2 e Q3 comparam canais, mas só medem associação; "explicativa" (causa e efeito) não se aplica |
 | Abordagem | Quantitativa | Todas as medidas são numéricas |
-| Procedimentos | Pesquisa documental com dados secundários de operação; observacional retrospectivo (*ex post facto*) | Dados abertos já existentes; sem intervenção do pesquisador |
-| Tempo | Retrospectivo: coorte retrospectiva por solicitação, com análise agregada no período, sem tendência temporal | Seguimento até o encerramento ou o corte; três anos analisados juntos |
-| Controle | Sem controle experimental; controle estatístico por estratificação por serviço | O canal é autosselecionado; urgência e perfil não estão nos dados |
-| Nível de evidência | Observacional: associação, não causa | O efeito global some em grande parte ao controlar o serviço (Seção 6.2) |
+| Procedimentos | Documental | Registros de operação do BH Digital, não produzidos para a pesquisa; sem intervenção do pesquisador |
+| Tempo | Longitudinal (retrospectivo) | 38 meses de registros; cada solicitação é acompanhada da criação ao encerramento ou ao corte; os anos são analisados juntos, sem estudar a evolução (I4) |
+| Controle | Não experimental (observacional) | O canal é autosselecionado, sem manipulação nem randomização; a estratificação por serviço é controle estatístico da análise, não do desenho |
+| Nível de evidência | Intermediária, no limite inferior | Há comparação entre canais e estratificação (não é a mais fraca), mas sem manipulação e com confusão relevante pelo serviço (Seção 6.2): sustenta associação, não causa |
 
-A revisão **corrigiu uma classificação preliminar**: "longitudinal retrospectivo" sugeria estudo de evolução no tempo, mas os três anos são analisados juntos.
+As opções de cada categoria são as da **Aula 8** (slides 5 a 12). A classificação foi ajustada ao vocabulário da aula em 02/12/2026: "coorte retrospectiva" (que havia trocado "longitudinal" em 25/11) e "exploratória-comparativa" não são opções da aula, e "observacional" é grau de controle, não procedimento. O nível de evidência é julgamento do grupo, pois a aula não traz critério numérico.
 
 <!-- fonte: metodologia §4, §6 -->
 ## 5. Métricas e análise
@@ -135,7 +141,7 @@ Com n da ordem de 10⁵ a 10⁶, quase todo p sai minúsculo: **a leitura é pel
 
 ### 5.3 Sensibilidade
 
-Três verificações testam se a conclusão depende do desenho: os horizontes de 30 e 180 dias, além de 90; a mediana de Kaplan–Meier; e o delta de Cliff combinado com peso alternativo, n_A·n_B/(n_A+n_B), e com a mediana por serviço. A terceira foi acrescentada em 25/11/2026, **depois de ver os resultados** (divergência D14 registrada na FONTE_DA_VERDADE §18, issue #39), quando um serviço se mostrou dominante; a análise principal não mudou. Regra: quando os sinais do tempo de um par discordam, o par é **inconclusivo**.
+Três verificações testam se a conclusão depende do desenho: os horizontes de 30 e 180 dias, além de 90; a mediana de Kaplan–Meier; e o delta de Cliff combinado com peso alternativo, n_A·n_B/(n_A+n_B), e com a mediana por serviço. A terceira foi acrescentada em 25/11/2026, **depois de ver os resultados** (divergência D14 registrada em `docs/decisoes.md` §4, issue #39), quando um serviço se mostrou dominante; a análise principal não mudou. Regra: quando os sinais do tempo de um par discordam, o par é **inconclusivo**.
 
 <!-- fonte: interpretacao_resultados §1–§6; resumo.md; tabelas/*.csv -->
 ## 6. Resultados
@@ -175,7 +181,18 @@ Os testes globais rejeitam H-Q1 e H-Q2 (V de Cramér de 0,46; ε² de 0,077; nã
 
 ### 6.2 O mesmo serviço (Q3)
 
-**Quanto some ao controlar o serviço.** Entre os 58 serviços com 3 canais ou mais, a mediana do V de Cramér é 0,040 (contra 0,46 global; 12 serviços com p de Holm abaixo de 0,05) e a do ε² é 0,006 (contra 0,077; 24 serviços abaixo de 0,05). O efeito típico dentro do serviço é **cerca de 10 vezes menor** que o global: **confusão pelo tipo de serviço**, pois cada canal recebe uma mistura diferente de demandas (Figura 4).
+**Quanto some ao controlar o serviço.** A Tabela 6A compara o efeito global e o efeito dentro do serviço **nos mesmos serviços** (`composicao_global_vs_servico.csv`). Em 12 dos 58 serviços com 3 canais ou mais a proporção difere (p de Holm < 0,05) e em 24 o tempo difere.
+
+**Tabela 6A.** Efeito global agrupado × dentro do serviço, na mesma população.
+
+| Escopo | Medida | Serviços | Global agrupado | Mediana por serviço | Média ponderada | Global ÷ mediana |
+|---|---|---:|---:|---:|---:|---:|
+| 4 canais | V de Cramér (proporção) | 58 | 0,508 | 0,040 | 0,102 | 12,5× |
+| 4 canais | ε² (tempo) | 58 | 0,104 | 0,006 | 0,020 | 16,6× |
+| Sem Presencial | V de Cramér (proporção) | 45 | 0,056 | 0,040 | 0,047 | 1,4× |
+| Sem Presencial | ε² (tempo) | 45 | 0,123 | 0,005 | 0,018 | 23,5× |
+
+Na **proporção**, a queda vem quase toda do **Presencial**: sem ele o V global já é 0,056 e cai só para 0,040. No **tempo**, a queda é grande mesmo **sem o Presencial** (0,123 para 0,005): cada canal atende uma mistura diferente de serviços, e o 156 atende os mais demorados. É **confusão pelo tipo de serviço** (Figura 4). A razão global ÷ mediana é ordem de grandeza: o V por serviço usa células pequenas e tende a ser inflado pelo acaso. Uma versão anterior deste texto dizia "cerca de 10 vezes menor", comparando V de 0,46 (todos os serviços) com a mediana dos 58 serviços; essa comparação misturava populações e foi substituída.
 
 ![Mesmo serviço, canais diferentes](../resultados/figuras/05_servico_x_canal.png)
 
@@ -279,6 +296,7 @@ Revistas em 25/11/2026 (C = conclusão, I = interna, K = construto, E = externa)
 | K3 | Construto | O corte de observação é um proxy (maior data de encerramento por arquivo) | Declarado; usado só para a coorte | Se o corte real for outro, a coorte madura muda |
 | K4 | Construto | Resolução de 1 dia: "0 dia" é o mesmo dia civil | Declarado; delta de Cliff (C5) | Medida grosseira para serviços rápidos |
 | K5 | Construto | Normalização do nome do serviço e "?" da fonte podem juntar ou separar serviços | Chave normalizada (sem acento nem pontuação, em minúsculas) | Variantes de nome não verificadas |
+| K6 | Construto | O tempo até o encerramento administrativo depende do órgão executor, não do desempenho técnico do software | Estratificação por serviço; texto fala em "processo de atendimento" e em associação; contraste de software restrito a Portal × APP | O estudo não mede latência, disponibilidade nem usabilidade do Portal; não diz que o software é rápido ou lento |
 | E1 | Externa | Só Belo Horizonte, mai/2020 a jul/2023 (inclui a pandemia) | Sem extrapolação | Não vale para outras cidades nem depois de jul/2023 |
 | E2 | Externa | Só 164 dos 422 serviços com solicitações elegíveis têm pelo menos 2 canais com 30 registros ou mais | Comparação só onde há dado | Ficam fora 258 serviços, que somam 4,2% das elegíveis |
 | E3 | Externa | Poucos serviços comuns com o Presencial (20 e 15) e só 2 em 156 × Presencial | 156 × Presencial marcado como "não interpretar" | Conclusões sobre o Presencial não generalizam |
@@ -291,7 +309,7 @@ As mais sérias são **I1**, **C2**, **K1** e **E1**.
 
 ### 9.1 O que o estudo mostrou
 
-1. **A maior parte da diferença entre canais vem do serviço, não do canal** (pergunta principal e Q3): o efeito típico dentro de um serviço é cerca de 10 vezes menor que o global.
+1. **Boa parte da diferença entre canais vem do serviço, não do canal** (pergunta principal e Q3), com mecanismos diferentes: na proporção encerrada, quase toda a diferença global é do Presencial/JARI (sem ele, o V cai só de 0,056 para 0,040); no tempo, a mistura de serviços pesa mesmo entre Portal, APP e 156 (ε² de 0,123 para 0,005). Nos mesmos serviços, Tabela 6A.
 2. **Tempo (Q1) e proporção (Q2):** a distância de 3 contra 20 dias entre os digitais e o 156 encolhe no mesmo serviço: o 156 segue mais lento em cerca de 3 de cada 4 serviços, com magnitude desprezível, e não há vencedor consistente na proporção. Portal × APP é o resultado mais robusto: pequena vantagem do APP, desprezível.
 3. **O Presencial não pode ser descrito pelos números agregados** (JARI na proporção, Tapa-Buraco no tempo): o resultado é **inconclusivo**.
 4. **Há diferenças grandes, mas em poucos serviços** (Q4), e o horizonte de 90 dias não muda o sentido do OR de Mantel–Haenszel em nenhum par (30 e 180 dias).
@@ -300,7 +318,7 @@ As mais sérias são **I1**, **C2**, **K1** e **E1**.
 
 **Para o cidadão.** No mesmo serviço, escolher entre Portal e APP faz pouca diferença, e o 156 tende a ser um pouco mais lento. Isso **não promete que trocar de canal acelere o atendimento**, nem que o pedido foi resolvido.
 
-**Para a gestão da PBH.** A diferença global está em **qual serviço** cada canal atende, não no canal de entrada. Os serviços da Seção 6.3 são os candidatos a investigar primeiro.
+**Para a gestão da PBH.** A diferença global está em boa parte em **qual serviço** cada canal atende, não no canal de entrada. Os serviços da Seção 6.3 são os candidatos a investigar primeiro.
 
 ### 9.3 Limitações
 
@@ -318,7 +336,7 @@ As limitações são as ameaças da Seção 8, com o que resta de cada uma. As q
 
 Perguntar à PBH se há dados após jul/2023 e qual é a regra da situação (P17); combinar com um survey de usuários; incluir o ano na análise; e testar o OR de Mantel–Haenszel sem o serviço Recurso à JARI.
 
-<!-- fonte: FONTE §5, §12; metodologia §3–§8 -->
+<!-- fonte: metodologia §3–§8 -->
 ## 10. Conceitos da disciplina aplicados
 
 A Tabela 11 mostra onde cada conceito foi aplicado.
@@ -332,13 +350,13 @@ A Tabela 11 mostra onde cada conceito foi aplicado.
 | Entidades e atributos | Entidade: o processo de atendimento de cada solicitação. Atributos internos do processo: tempo de encerramento (medida derivada da diferença entre duas datas medidas diretamente) e encerramento em até 90 dias (derivada). O atributo externo que interessa ao cidadão, a resolução, não é medido (K1) | 2.3 e 3 |
 | Escalas e estatísticas permitidas | Tempo em razão (mediana, postos); encerrada em até 90 dias em nominal (proporção, qui-quadrado, CMH) | 5.1 |
 | Métricas de processo | Tempo de encerramento como tempo de ciclo, análogo a lead time e MTTR | 5.1 e 11 |
-| Sete categorias | Cada uma justificada; "longitudinal" corrigido para coorte retrospectiva | 4 |
+| Sete categorias | Cada uma justificada, com as opções da Aula 8 | 4 |
 | Planejamento | Hipóteses, variáveis, design, instrumentação e operação | 2.3 e 3 |
-| Ameaças (4 tipos) | Vinte ameaças de conclusão, interna, construto e externa | 8 |
+| Ameaças (4 tipos) | 21 ameaças de conclusão, interna, construto e externa | 8 |
 | Análise | Descritiva por canal; teste pela escala; tamanho de efeito e Holm | 5 e 6 |
 | Confusão e estratificação | O serviço como controle estatístico (JARI, Tapa-Buraco) | 6.2 e 8 |
 
-<!-- fonte: FONTE_DA_VERDADE.md §12 -->
+<!-- fonte: decisoes §3 -->
 ## 11. Reaproveitamento dos laboratórios anteriores
 
 Os laboratórios entram como **conceito**: o código dos Labs 01 e 04 não está neste repositório.
@@ -357,7 +375,7 @@ A simulação de poder e de erro tipo I do Lab04 **não se aplica**: o estudo us
 <!-- fonte: S01_criterios §3, §8; dicionario §1 -->
 ## 12. Referências
 
-As fontes 1 a 8 constam no repositório (acessos de 20/11/2026, salvo indicação); as de 9 a 11 são os métodos citados na metodologia, com dados bibliográficos a conferir.
+As fontes 1 a 8 constam no repositório (acessos de 20/11/2026, salvo indicação); as de 9 a 13 são métodos e materiais da disciplina citados na metodologia.
 
 1. Prefeitura de Belo Horizonte. *Prefeitura lança novo portal de serviços para facilitar pedidos on-line*. 12/05/2020. https://prefeitura.pbh.gov.br/noticias/prefeitura-lanca-novo-portal-de-servicos-para-facilitar-pedidos-line
 2. Prefeitura de Belo Horizonte. *Área de modernização da PBH destaca principais resultados…*. 27/12/2023. https://prefeitura.pbh.gov.br/noticias/area-de-modernizacao-da-pbh-destaca-principais-resultados-em-encontro-anual
@@ -367,9 +385,11 @@ As fontes 1 a 8 constam no repositório (acessos de 20/11/2026, salvo indicaçã
 6. Portal de Serviços da PBH. Página inicial, HTML observado em 20/11/2026. https://servicos.pbh.gov.br
 7. IBGE. API de Dados Agregados, agregado 9514 (Censo 2022), variável 93, município 3106200; conferido em https://cidades.ibge.gov.br/brasil/mg/belo-horizonte/panorama.
 8. Prefeitura de Belo Horizonte, SUMOG. *Solicitações dos cidadãos, por meio dos canais de atendimento da PBH*. CKAN, CC-BY; dicionário atualizado em 25/07/2023. https://ckan.pbh.gov.br/dataset/solicitacoes-dos-cidadaos-por-meio-dos-canais-de-atendimento-da-pbh. Conferido na API em 24/11/2026.
-9. Romano, J. et al. (2006). Trabalho apresentado no encontro anual da Florida Association for Institutional Research. *(a conferir)* <!-- PREENCHER: conferir os dados bibliográficos -->
-10. Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences*, 2ª ed. *(a conferir)* <!-- PREENCHER: conferir os dados bibliográficos -->
-11. Basili, V.; Caldiera, G.; Rombach, H. D. (1994). The Goal Question Metric Approach. *Encyclopedia of Software Engineering*. *(a conferir)* <!-- PREENCHER: conferir os dados bibliográficos -->
+9. Romano, J.; Kromrey, J. D.; Coraggio, J.; Skowronek, J. (2006). Appropriate statistics for ordinal level data: should we really be using t-test and Cohen's d for evaluating group differences on the NSSE and other surveys? Trabalho apresentado no encontro anual da Florida Association of Institutional Research, Cocoa Beach, fev. 2006. (Limiares do delta de Cliff.)
+10. Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences*, 2ª ed. Hillsdale: Lawrence Erlbaum Associates. (Limiares do h de Cohen.)
+11. Basili, V. R.; Caldiera, G.; Rombach, H. D. (1994). The Goal Question Metric Approach. In: Marciniak, J. J. (ed.). *Encyclopedia of Software Engineering*, v. 1, p. 528–532. New York: John Wiley & Sons.
+12. Wohlin, C.; Runeson, P.; Höst, M.; Ohlsson, M. C.; Regnell, B.; Wesslén, A. (2012). *Experimentation in Software Engineering*. Berlin: Springer. (Processo de experimentação, citado na Aula 8.)
+13. Maia, D. *Medição e Experimentação em Engenharia de Software*, Aula 8: categorias de pesquisa (slides 5 a 12). PUC Minas, 2º/2025. (Opções das sete categorias, Seção 4.)
 
 ## Apêndice A. Como reproduzir
 
@@ -386,15 +406,15 @@ No Windows (Git Bash): `py -3.12 -m venv .venv && source .venv/Scripts/activate`
 
 ## Apêndice B. Pendências abertas
 
-<!-- fonte: FONTE §14 -->
+<!-- fonte: decisoes §3 -->
 | ID | Pendência | Quem |
 |---|---|---|
 | P5 | Conversão do impacto em horas: não feita, sem métrica compatível | Grupo |
 | P10 | Pedido via LAI (acessos ao Portal): enviado em 22/11/2026; protocolo a anexar; opcional na metodologia atual | Grupo |
 | P13 | Datas de S02, S03 e da entrega final | Grupo |
-| P14 | Link do repositório e do GitHub Projects; nomes completos dos integrantes | Grupo |
-| **P15** | **Professor aprovar a mudança de metodologia** (dados abertos de operação no lugar de experimento com participantes). Não há registro de aprovação | Professor |
-| **P16** | **Professor validar as decisões de desenho:** coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço, não interpretar as "situações" | Professor |
+| P14 | Links preenchidos. Nomes conforme os perfis do GitHub e papéis conforme as issues da S01 (#16–#20, #25); **confirmar nomes completos** | Grupo |
+| P15 | Mudança de metodologia (dados abertos de operação no lugar de experimento com participantes): **aprovada verbalmente em aula** pelo professor, conforme o grupo; falta registro escrito (opcional) | Grupo |
+| P16 | **Decisões de desenho sem validação específica do professor:** coorte madura de 90 dias, mínimo de 30 por célula, estratificação por serviço, não interpretar as "situações" | Professor |
 | P17 | Confirmar com a PBH (SUMOG) se há dados após jul/2023, a data de extração dos CSVs e o significado de "Integração entre Sistemas", "Origem Interna" e das situações | Grupo |
 
-Os documentos que sustentam este rascunho (interpretação, impacto, ameaças, categorias, conclusões) também estão **sem revisão do grupo**.
+Os documentos que sustentam este texto (interpretação, impacto, ameaças, categorias, conclusões) também estão **sem revisão do grupo** até o registro em `docs/revisao_trio.md` ser preenchido.

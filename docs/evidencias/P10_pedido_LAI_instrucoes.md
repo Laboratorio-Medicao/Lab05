@@ -3,7 +3,7 @@
 > **Nota (24/11/2026):** a metodologia mudou para análise de dados abertos de operação (ver `docs/metodologia.md`). Este registro continua válido **apenas** como evidência dos critérios real / em operação / alto impacto do ecossistema de atendimento da PBH. Trechos sobre tarefas, participantes e auditoria com axe/Lighthouse pertencem à metodologia antiga.
 
 Responsável pelo envio: **Arthur** · Criado em 20/11/2026 · Issue #16 · Pendência **P10**
-Contexto: [FONTE_DA_VERDADE.md](../../FONTE_DA_VERDADE.md) §14 · [S01_criterios_do_software.md](./S01_criterios_do_software.md) §5
+Contexto: [decisoes.md](../decisoes.md) §3 · [S01_criterios_do_software.md](./S01_criterios_do_software.md) §5
 
 ## 1. Para que serve
 

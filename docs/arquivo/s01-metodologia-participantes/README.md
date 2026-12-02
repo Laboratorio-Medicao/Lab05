@@ -2,7 +2,7 @@
 
 > **Não siga estes documentos.** Eles descrevem o experimento com participantes (celular × computador, SUS/SEQ, sessões, auditoria Lighthouse),
 > abandonado por exigir recrutamento e sessões em número inviável para o grupo. A metodologia vigente está em [`docs/metodologia.md`](../../metodologia.md)
-> e na [FONTE_DA_VERDADE](../../../FONTE_DA_VERDADE.md) (§19, versão 3.0).
+> e na [decisoes.md](../../decisoes.md) (§5, versão 3.0).
 
 Guardados apenas para documentar a evolução do trabalho (a Sprint S01 foi entregue com este desenho):
 

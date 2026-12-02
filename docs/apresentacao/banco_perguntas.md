@@ -7,7 +7,7 @@
 - [ ] Ensaio 1 cronometrado, ≤ 10:00
 - [ ] Ensaio 2 cronometrado, ≤ 10:00
 - [ ] Cada integrante respondeu 5 perguntas sorteadas deste banco, sem consultar
-- [ ] Nomes completos dos integrantes nos slides e no roteiro (P14)
+- [x] Nomes dos integrantes nos slides e no roteiro (conforme os perfis do GitHub; confirmar, P14)
 - [ ] `slides.html` aberto no projetor da sala e exportação em PDF testada (Ctrl+P)
 
 **Como ler as fontes:** **DF** = `docs/documento_final.md` (a fonte de todo número); depois dela vêm os documentos de apoio, sempre com seção. As respostas têm no máximo 3 linhas; o detalhe está na fonte.
@@ -25,8 +25,16 @@ R: Os de volume são autodeclarados pela PBH, sem fonte independente, e mudam co
 Fonte: DF §1; Apêndice B (P10).
 
 **1.3 Se o estudo não usa código-fonte, que "software" é esse?**
-R: O objeto é o ecossistema de atendimento ao cidadão (Portal, PBH APP, Telefone 156, BH Resolve), observado pelas solicitações que a PBH publica como dados abertos. O código não é analisado.
-Fonte: DF §1; `FONTE_DA_VERDADE.md` §4.
+R: O software é o Portal de Serviços (SYDLE ONE) e o PBH APP, observados em operação pelas solicitações que a PBH publica como dados abertos; o código não é analisado. O Telefone 156 e o BH Resolve são canais de comparação, porque registram no mesmo sistema. Isso segue o caminho "analisar dados de operação" do enunciado (§2b).
+Fonte: DF §1; `docs/decisoes.md` §1.
+
+**1.4 Que atributo do software vocês mediram? O 156 e o presencial não são software.**
+R: O tempo de ciclo do processo de atendimento que o Portal e o app suportam (atributo externo de processo, como lead time). Não medimos latência nem disponibilidade, e o tempo depende sobretudo do órgão executor (K6). O contraste software × software é Portal × APP (diferença desprezível); 156 e presencial são referências de contexto.
+Fonte: DF §1 e Tabela 10 (K6); `docs/metodologia.md` §8.
+
+**1.5 Então isto não é só uma análise de atendimento da prefeitura?**
+R: É um estudo de dados de operação de um sistema em produção, caminho que o enunciado lista (§2b). Reconhecemos o limite: ele diz mais sobre o processo de atendimento do que sobre o código; por isso o texto fala em associação e não atribui o tempo ao software.
+Fonte: DF §1; K6.
 
 ---
 
@@ -38,14 +46,14 @@ Fonte: DF §2.2, Tabela 2.
 
 **2.2 Por que a metodologia mudou de participantes para dados abertos? E a auditoria Lighthouse?**
 R: O experimento com 32 participantes (celular × computador) exigia recrutar e moderar dezenas de sessões, sobrecarga incompatível com o grupo. A auditoria Lighthouse de 8 páginas fazia parte da proposta antiga; foi gerada em 24/11/2026 antes do aceite (D12) e está arquivada, fora da análise. O objeto e os três critérios do software continuam válidos.
-Fonte: DF §2.1; `docs/metodologia.md` §2; `FONTE_DA_VERDADE.md` §14 (P12), §18 (D12) e §19 (v3.0).
+Fonte: DF §2.1; `docs/metodologia.md` §2; `docs/decisoes.md` §3 (P12), §4 (D12) e §5 (v3.0).
 
 **2.3 O professor aprovou a mudança de metodologia?**
-R: Não há registro de aprovação (P15), nem das decisões de desenho: coorte de 90 dias, mínimo de 30 por célula, estratificação por serviço (P16). Tratamos as duas como abertas e dizemos isso no documento.
-Fonte: DF, aviso inicial, §2.1 e Apêndice B; `FONTE_DA_VERDADE.md` §14.
+R: Sim, na ideia: o professor aprovou em aula a mudança para dados abertos de operação (P15), mas não há registro escrito. As decisões de desenho (coorte de 90 dias, mínimo de 30 por célula, estratificação por serviço) não tiveram validação específica (P16), e dizemos isso no documento.
+Fonte: DF, aviso inicial, §2.1 e Apêndice B; `docs/decisoes.md` §3.
 
 **2.4 Por que 90 dias de seguimento e mínimo de 30 por célula?**
-R: Os 90 dias formam a coorte madura: sem isso, as solicitações recentes pareceriam "abertas" só por falta de tempo (censura à direita); 30 e 180 dias mantêm o sentido do **OR de Mantel–Haenszel** em todos os pares. O mínimo de 30 é uma regra prática para que a mediana e a proporção de cada célula não dependam de poucos casos e para que os testes assintóticos sejam razoáveis; é arbitrária, e o documento não testa a sensibilidade a ela. As duas decisões esperam validação do professor (P16).
+R: Os 90 dias formam a coorte madura: sem isso, as solicitações recentes pareceriam "abertas" só por falta de tempo (censura à direita); 30 e 180 dias mantêm o sentido do **OR de Mantel–Haenszel** em todos os pares. O mínimo de 30 é uma regra prática para que a mediana e a proporção de cada célula não dependam de poucos casos e para que os testes assintóticos sejam razoáveis; é arbitrária, e o documento não testa a sensibilidade a ela. As duas decisões não tiveram validação específica do professor (P16).
 Fonte: DF §2.3, §3 e §6.4; `docs/metodologia.md` §6.
 
 **2.5 Quais são as variáveis e as hipóteses? Foram pré-registradas?**
@@ -53,8 +61,8 @@ R: Fator: canal (4 níveis). Dependentes: tempo em dias (só encerradas) e "ence
 Fonte: DF §2.3 e §8 (C6).
 
 **2.6 Como a coleta respeita a ética e a privacidade?**
-R: API do CKAN a 1 requisição por segundo, com user-agent identificado; o Portal não é acessado de forma automatizada. Endereço e localização são descartados na leitura (lista branca), o Id é pseudonimizado e os CSVs brutos ficam fora do repositório; 74 testes cobrem isso.
-Fonte: DF §3.
+R: API do CKAN a 1 requisição por segundo, com user-agent identificado; o Portal não é acessado de forma automatizada. Conferimos o `robots.txt` do CKAN (02/12/2026) e as URLs usadas não são vedadas. Endereço e localização não entram na análise (lista branca), o Id é pseudonimizado e os CSVs brutos, que contêm endereço e são baixados inteiros, ficam fora do repositório; 74 testes cobrem isso.
+Fonte: DF §3; `docs/evidencias/etica_robots_ckan.md`.
 
 **2.7 O pipeline é reproduzível? Quem o reexecutou?**
 R: Foi reexecutado do zero em 25/11/2026 por um agente de IA (Claude Sonnet), a pedido de um integrante, e não por um integrante. Os 10 CSVs saíram com os mesmos SHA-256; só houve diferenças de forma (última casa decimal de 41 números). Veredito: "reproduzido com ressalvas".
@@ -62,7 +70,7 @@ Fonte: DF §3 (Reprodutibilidade).
 
 **2.8 Os dados vão até 2026?**
 R: Não. A cobertura real é de maio/2020 a julho/2023; a proposta inicial supunha até 2026 e a fonte desmentiu (D11). Perguntar à PBH se há dados posteriores é a pendência P17.
-Fonte: DF §3 e Apêndice B; `FONTE_DA_VERDADE.md` §18 (D11).
+Fonte: DF §3 e Apêndice B; `docs/decisoes.md` §4 (D11).
 
 **2.9 O que é a coorte madura e por que ela evita a censura à direita?**
 R: Só entram solicitações com pelo menos 90 dias de seguimento até o corte de observação. Sem isso, as recentes pareceriam "abertas" por falta de tempo, e a taxa de encerramento sairia artificialmente baixa. O custo: 139.233 registros da coorte imatura ficam fora, e o corte é um proxy (a maior data de encerramento de cada arquivo, K3).
@@ -74,15 +82,15 @@ Fonte: DF §2.3, §4 (Tabela 4) e §6.2.
 
 **2.11 Como vocês garantem, na prática, a espera de 1 requisição por segundo? Isso é ética?**
 R: O cliente usa `time.perf_counter()` com laço de reconferência, porque no Python 3.12/Windows `time.monotonic()` tem resolução de 15,625 ms e deixava o intervalo real até ~16 ms abaixo do pedido; o teste mede cada intervalo com relógio de alta resolução. Além disso, o user-agent é identificado (o servidor bloqueia o padrão) e o Portal não é acessado de forma automatizada.
-Fonte: DF §3; `scripts/coleta.py` (`_esperar`); `tests/test_coleta.py` (`test_intervalo_real_medido_com_relogio_de_alta_resolucao`); `docs/evidencias/verificacao_pipeline.md`; `FONTE_DA_VERDADE.md` §4.2.
+Fonte: DF §3; `scripts/coleta.py` (`_esperar`); `tests/test_coleta.py` (`test_intervalo_real_medido_com_relogio_de_alta_resolucao`); `docs/evidencias/verificacao_pipeline.md`; `docs/decisoes.md` §1.2.
 
 **2.12 Dá para confiar numa reprodução feita por um agente de IA?**
 R: Ela confere o que uma máquina verifica: mesmos SHA-256 dos 10 CSVs e da base, tabelas idênticas, 74 testes. Não foi feita por um integrante, e o documento diz isso; o veredito é "reproduzido com ressalvas" (duas falhas de portabilidade, uma delas na espera de 1 req/s, corrigidas sem mudar parâmetros nem resultados). Um integrante pode repetir o procedimento do Apêndice A.
 Fonte: DF §3 (Reprodutibilidade) e Apêndice A; `docs/evidencias/verificacao_pipeline.md` (Conclusão).
 
 **2.13 O professor foi avisado da mudança de metodologia?**
-R: A metodologia (v3.0, 24/11/2026) registra que a mudança ainda não foi submetida ao professor (P15), e não há registro de aprovação, nem do desenho (P16). Por isso a apresentação declara isso e não trata a mudança como aprovada; a validação é pendência do grupo com o professor.
-Fonte: DF, aviso inicial e Apêndice B; `docs/metodologia.md` §2; `FONTE_DA_VERDADE.md` §14 e §19 (v3.0).
+R: A mudança foi apresentada em aula e o professor aprovou a ideia (informado pelo grupo; sem registro escrito, P15). O desenho (90 dias, mínimo de 30, estratificação) não teve validação específica (P16); a apresentação declara as duas coisas e não afirma que ele validou o desenho.
+Fonte: DF, aviso inicial e Apêndice B; `docs/metodologia.md` §2; `docs/decisoes.md` §3 e §5 (v3.0).
 
 ---
 
@@ -93,19 +101,19 @@ R: Porque o canal não foi atribuído aleatoriamente nem pelo pesquisador: o cid
 Fonte: DF §4; `docs/metodologia.md` §7 ("Por que não é um experimento").
 
 **3.2 Quais são as sete categorias e a classificação de vocês?**
-R: Natureza: aplicada. Objetivos: descritiva e exploratória-comparativa. Abordagem: quantitativa. Procedimentos: pesquisa documental e observacional retrospectivo (*ex post facto*). Tempo: coorte retrospectiva. Controle: estatístico, por serviço. Evidência: associação, não causa.
-Fonte: DF §4, Tabela 4.
+R (opções da Aula 8): Natureza: aplicada. Objetivos: descritiva, com componente exploratório. Abordagem: quantitativa. Procedimentos: documental. Tempo: longitudinal (retrospectivo). Controle: não experimental (observacional). Evidência: intermediária, no limite inferior (associação, não causa).
+Fonte: DF §4, Tabela 4; `docs/metodologia.md` §7.
 
 **3.3 O que mudou na revisão das categorias?**
-R: "Longitudinal retrospectivo" foi corrigido para coorte retrospectiva com análise agregada: os três anos são analisados juntos, sem tendência temporal. As demais mudaram só de redação.
+R: Em 02/12/2026 ajustamos ao vocabulário da Aula 8: "exploratória-comparativa" virou descritiva com componente exploratório; "observacional retrospectivo" saiu dos procedimentos (observacional é grau de controle); "coorte retrospectiva" voltou a longitudinal, com o limite de que os anos são analisados juntos; "estatístico por serviço" ficou como justificativa do controle não experimental; e o nível de evidência passou a usar a hierarquia da aula.
 Fonte: DF §4; `docs/metodologia.md` §7.
 
-**3.4 Por que "descritiva e exploratória-comparativa" e não "explicativa"?**
-R: Q1 e Q4 descrevem; Q2 e Q3 comparam, mas só medem associação, e nenhum teste busca o mecanismo causal. A explicação sobre o fluxo interno do serviço (triagem, roteamento) é uma hipótese, não algo que os dados mostram.
+**3.4 Por que "descritiva" e não "explicativa"?**
+R: A Aula 8 define explicativa como busca de causa e efeito ("por que acontece?"). Q1 e Q4 descrevem; Q2 e Q3 comparam canais, mas só medem associação, e nenhum teste busca o mecanismo causal. A explicação sobre o fluxo interno do serviço (triagem, roteamento) é uma hipótese, não algo que os dados mostram.
 Fonte: DF §4 e §6.3.
 
 **3.5 Isto é um quase-experimento?**
-R: Não alegamos isso. O documento o classifica como observacional retrospectivo (*ex post facto*): não houve atribuição de tratamento, nem por regra ou evento externo, o cidadão escolhe o canal, e o controle é só estatístico (estratificação por serviço). Por isso a conclusão é de associação, não de causa.
+R: Não alegamos isso. Na Aula 8, quase-experimental tem manipulação sem randomização completa. Aqui não houve manipulação nem atribuição de tratamento por regra ou evento externo: o cidadão escolhe o canal. O controle é **não experimental (observacional)**, com estratificação por serviço só na análise. Por isso a conclusão é de associação, não de causa.
 Fonte: DF §2.3 (Design) e §4 (Tabela 4: Controle e Nível de evidência).
 
 ---
@@ -129,7 +137,8 @@ R: É métrica de processo, análoga a lead time e MTTR, em escala de razão. A 
 Fonte: DF §5.1, Tabela 5.
 
 **4.5 O que é confusão (confounding) neste estudo?**
-R: O tipo de serviço está ligado ao canal e ao tempo: cada canal recebe uma mistura diferente de demandas. Por isso o efeito global some em grande parte dentro do serviço: V de Cramér de 0,46 para 0,040 (mediana de 58 serviços).
+R: O tipo de serviço está ligado ao canal e ao tempo: cada canal recebe uma mistura diferente de demandas. Nos mesmos serviços, o efeito global cai muito dentro do serviço, por motivos diferentes: na proporção, o V vai de 0,51 para 0,040, mas quase tudo é o Presencial (JARI; sem ele, 0,056 para 0,040); no tempo, ε² vai de 0,123 para 0,005 mesmo sem o Presencial. É ordem de grandeza (o V por serviço usa células pequenas).
+Fonte: DF Tabela 6A; `docs/interpretacao_resultados.md` §3.1.
 Fonte: DF §6.2 e §8 (I1).
 
 **4.6 Quais são a entidade e os atributos medidos?**
@@ -177,12 +186,12 @@ R: O OR de Mantel–Haenszel combina as tabelas 2×2 (canal × encerrada em 90 d
 Fonte: DF §5.2, Tabela 7, §8 (C3).
 
 **6.5 Isso é o paradoxo de Simpson?**
-R: Simpson é o caso extremo da confusão: o sentido se inverte ao separar por estrato. Em geral vimos atenuação (V de Cramér de 0,46 para 0,040), que é confusão sem inversão. Há um padrão do tipo Simpson no Presencial: no agregado ele encerra muito menos (10,6% contra 87,0% do Portal), mas, nos serviços em comum, encerra mais que o Portal em 12 de 18 serviços sem empate (p 0,71, sem significância). A D14 é outra coisa: a escolha do peso entre serviços inverte o resumo combinado. Não usamos o rótulo porque a inversão não é robusta (pares inconclusivos).
+R: Simpson é o caso extremo da confusão: o sentido se inverte ao separar por estrato. Em geral vimos atenuação (por exemplo, no tempo, ε² de 0,123 para 0,005 sem o Presencial; DF Tabela 6A), que é confusão sem inversão. Há um padrão do tipo Simpson no Presencial: no agregado ele encerra muito menos (10,6% contra 87,0% do Portal), mas, nos serviços em comum, encerra mais que o Portal em 12 de 18 serviços sem empate (p 0,71, sem significância). A D14 é outra coisa: a escolha do peso entre serviços inverte o resumo combinado. Não usamos o rótulo porque a inversão não é robusta (pares inconclusivos).
 Fonte: DF §6.1, §6.2 (Tabelas 6, 7 e 8) e §8 (I1, C2); `resultados/tabelas/pares_ajustados_por_servico.csv` (Portal × Presencial: 6 e 12 serviços, p dos sinais com Holm 0,71).
 
 **6.6 O que é a D14 e por que o Presencial é "inconclusivo"?**
 R: Com o peso n_A·n_B, um serviço grande domina o delta combinado: no Tapa-Buraco, o Presencial tem 217 encerradas contra 94.968 do Portal e 133.634 do APP. Com outro peso ou com a mediana por serviço, o sinal se inverte; logo, o tempo do Presencial frente aos digitais é inconclusivo.
-Fonte: DF §5.3 e §6.2; `docs/interpretacao_resultados.md` §4; `FONTE_DA_VERDADE.md` §18.
+Fonte: DF §5.3 e §6.2; `docs/interpretacao_resultados.md` §4; `docs/decisoes.md` §4.
 
 **6.7 E por que 156 × Presencial "não se interpreta"?**
 R: Só 2 serviços têm as duas células com mínimo de 30 registros. O OR (0,55) e a diferença de risco (−12,8 pp) saem de apenas esses dois serviços e não generalizam.
@@ -249,7 +258,7 @@ Fonte: DF §6.2 ("O que se pode dizer", item 1).
 ## Item 7 — Ameaças à validade (4 tipos)
 
 **7.1 Quais são as ameaças dos 4 tipos e quais são as mais sérias?**
-R: Vinte: conclusão (C1 a C7), interna (I1 a I4), construto (K1 a K5) e externa (E1 a E4). As mais sérias são I1 (confusão pelo serviço), C2 (um serviço domina o efeito com Presencial), K1 (encerrada não é resolvida) e E1 (só BH, mai/2020 a jul/2023).
+R: 21: conclusão (C1 a C7), interna (I1 a I4), construto (K1 a K6) e externa (E1 a E4). As mais sérias são I1 (confusão pelo serviço), C2 (um serviço domina o efeito com Presencial), K1 (encerrada não é resolvida) e E1 (só BH, mai/2020 a jul/2023).
 Fonte: DF §8, Tabela 10; `docs/metodologia.md` §8.
 
 **7.2 "Encerrada" significa "resolvida"?**
@@ -301,7 +310,7 @@ R: Que mudar de canal acelera o atendimento; que o Presencial encerra menos ou �
 Fonte: DF §9.4.
 
 **8.6 Qual é a recomendação ao gestor?**
-R: A diferença global está em qual serviço cada canal atende; os serviços da Seção 6.3 (Tapa-Buraco, Iluminação Pública, JARI) são os primeiros a investigar. Para o cidadão, Portal e APP fazem pouca diferença, e o 156 tende a ser um pouco mais lento. Como leitura nossa (Goodhart, §10): cuidado ao usar a taxa de encerramento como meta.
+R: A diferença global está em boa parte em qual serviço cada canal atende; os serviços da Seção 6.3 (Tapa-Buraco, Iluminação Pública, JARI) são os primeiros a investigar. Para o cidadão, Portal e APP fazem pouca diferença, e o 156 tende a ser um pouco mais lento. Como leitura nossa (Goodhart, §10): cuidado ao usar a taxa de encerramento como meta.
 Fonte: DF §9.2, §6.3 e §10.
 
 **8.7 O que vocês fariam a seguir?**
@@ -315,3 +324,11 @@ Fonte: DF §6.2 (item 2), §7 (introdução e "Limites do número").
 **8.9 O que mudaria com mais dados?**
 R: O que mais limita é o que falta: resolução além do encerramento (K1, K2), identificador do cidadão (C4), urgência e perfil (I2) e o ano (I4). Dados após jul/2023 testariam a validade no tempo (E1), e o survey com usuários traria o lado do cidadão; a PBH precisa confirmar se esses dados existem (P17).
 Fonte: DF §3 (Limitações da fonte), §8 e §9.5.
+
+---
+
+## Item extra — A comparação "10 vezes" foi retirada. Por quê?
+
+**X.1 Vocês diziam que o efeito dentro do serviço era cerca de 10 vezes menor. O que mudou?**
+R: Comparávamos o V global de todos os serviços (0,46) com a mediana de 58 serviços: populações diferentes. Refeito nos mesmos serviços: na proporção, quase toda a queda é do Presencial/JARI (sem ele, 1,4×); no tempo, a queda é grande mesmo sem o Presencial (0,123 para 0,005). Ordem de grandeza, não fator exato.
+Fonte: DF Tabela 6A; `docs/interpretacao_resultados.md` §3.1; `docs/decisoes.md` §5.

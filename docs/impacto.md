@@ -4,7 +4,7 @@
 
 > Estudo **observacional**: tudo aqui é **associação, não causa**. O que se estima é um **contrafactual hipotético** ("se os pedidos do canal B tivessem o desempenho do canal A no mesmo serviço"), não o efeito de mudar de canal.
 > Nenhum número foi digitado à mão sem fonte: cada um aponta para um arquivo em `resultados/tabelas/`, gerado por `python scripts/pipeline.py` com os dados reais (execução de 25/11/2026). Código: `scripts/impacto.py`.
-> A mudança de metodologia e as decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) **ainda não foram aprovadas pelo professor** (P15, P16). Sem revisão do grupo.
+> A mudança de metodologia foi aprovada em aula pelo professor (informado pelo grupo; sem registro escrito, P15). As decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) não tiveram validação específica (P16). Sem revisão do grupo.
 
 ## 1. A pergunta (enunciado §5)
 
@@ -90,7 +90,7 @@ Uso e limite: servem para dar escala ao volume (centenas de milhares de pedidos 
 - **Presencial.** Os pares com Presencial ficaram **de fora**: o resultado agregado é inconclusivo (um serviço, o Tapa-Buraco, define o sinal do tempo; e a JARI domina a proporção; `docs/interpretacao_resultados.md` §4). Também não se usaram as medianas globais por canal, que misturam serviços diferentes e seriam enganosas.
 - **Generalização.** Só vale para Belo Horizonte, solicitações criadas de mai/2020 a abr/2023 (coorte madura da base que vai até jul/2023) e serviços com ao menos 30 registros nos dois canais do par. Nada sobre 2024–2026, outras cidades ou serviços sem comparação válida.
 - **Totais como economia real.** Os "dias de espera por ano" são uma escala de grandeza baseada em medianas, não uma contagem do tempo vivido nem uma economia a ser realizada.
-- **Aprovação.** As decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) seguem sem aprovação do professor (P15, P16), e este documento não passou por revisão do grupo.
+- **Aprovação.** As decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) seguem sem validação específica do professor (P16); a mudança de metodologia foi aprovada em aula, sem registro escrito (P15). Este documento não passou por revisão do grupo.
 
 ## 7. Por que não há conversão em horas do cidadão (P5)
 
@@ -98,6 +98,6 @@ A P5 pergunta como converter o impacto em horas. **Não foi feito**, de propósi
 
 1. A medida disponível é o **tempo até o encerramento administrativo** (dias entre criação e encerramento). Ela mede quanto a solicitação ficou em andamento no sistema da PBH, e **não** quanto esforço ou tempo ativo o cidadão gastou. A maior parte desse tempo é espera sem esforço.
 2. A base não tem identificador do cidadão nem registro de interações, então não há como estimar tempo de uso do canal (preencher o Portal, ligar para o 156, ir ao BH Resolve).
-3. Qualquer fator de conversão (minutos por pedido, valor da hora) seria **inventado**, e a FONTE_DA_VERDADE §11 e §17 proíbem afirmar economia de tempo ou horas sem métrica compatível e fonte.
+3. Qualquer fator de conversão (minutos por pedido, valor da hora) seria **inventado**, e a regra do grupo (`docs/decisoes.md`) é não afirmar economia de tempo ou horas sem métrica compatível e fonte.
 
 Por isso a P5 segue **aberta**, com a nota "conversão não feita: sem métrica compatível". Para fechá-la seria preciso dado de esforço do cidadão (por exemplo, o tempo de preenchimento ou de ligação) com fonte.

@@ -2,7 +2,7 @@
 
 **Criado em 02/12/2026**, para substituir o `FONTE_DA_VERDADE.md` antigo (excluído pelo grupo), que guardava este registro.
 O conteúdo do arquivo antigo continua no histórico do git: `git show cc11436:FONTE_DA_VERDADE.md` (última versão, 3.10, de 26/11/2026).
-Os requisitos do enunciado estão em `LAB05_FONTE_DA_VERDADE.md` (raiz), que **não** registra o estado do projeto.
+Os requisitos estão no enunciado oficial: `docs/enunciado/ENUNCIADO_LAB05.pdf`.
 
 Regras de uso:
 

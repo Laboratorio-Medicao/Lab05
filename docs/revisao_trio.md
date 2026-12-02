@@ -13,7 +13,7 @@ Guilherme e Arthur estão **doentes** e não conseguem revisar. **Marcos fará a
 
 ## 0.1 Plano de revisão solo (Marcos)
 
-Ordem sugerida, na primeira leitura: `documento_final.md` → `metodologia.md` §3.1, §7, §8 → `interpretacao_resultados.md` → `impacto.md` → `conclusoes_limitacoes.md` → `roteiro.md` e `slides.html` → `banco_perguntas.md`. Seguir os 10 passos da §1 e os comandos da §3. Pontos que a auditoria (`LAB05_AUDITORIA_COMPLETA.md`) pede para olhar com atenção: a frase "cerca de 10 vezes menor" (P08), os rótulos de Tempo e Nível de evidência (P09) e a nova ameaça K6 (P03). Preencher "Revisor = Marcos", a data real e o resultado **somente depois de ler**.
+Ordem sugerida, na primeira leitura: `documento_final.md` → `metodologia.md` §3.1, §7, §8 → `interpretacao_resultados.md` → `impacto.md` → `conclusoes_limitacoes.md` → `roteiro.md` e `slides.html` → `banco_perguntas.md`. Seguir os 10 passos da §1 e os comandos da §3. Pontos de atenção: a nova Tabela 6A e a retirada da frase "cerca de 10 vezes menor" (`decisoes.md` §5), os rótulos de Tempo e Nível de evidência (`metodologia.md` §7) e a nova ameaça K6 (`metodologia.md` §8). Preencher "Revisor = Marcos", a data real e o resultado **somente depois de ler**.
 
 Critério de aceite da issue #50: cada documento lido por pelo menos um integrante **que não o escreveu**; inconsistências e números errados corrigidos.
 No histórico do git, todos os documentos abaixo foram commitados por **Arthur Soares**; por isso os revisores naturais são **Marcos** e **Guilherme**.
@@ -62,11 +62,11 @@ grep -rnE "PREENCHER|a conferir|Integrante A|\[nomes\]" docs README.md | grep -v
 
 ## 4. Conferências independentes já feitas (não substituem a revisão do grupo)
 
-Em 02/12/2026 uma auditoria por IA (Claude), a pedido do grupo, registrou em `LAB05_AUDITORIA_COMPLETA.md` (arquivo criado nessa auditoria):
+Em 02/12/2026 uma verificação por IA (Claude), a pedido do grupo, constatou:
 
 - 74 testes passam (`python -m pytest`);
 - os números de `documento_final.md`, `interpretacao_resultados.md` e `impacto.md` batem com `resultados/tabelas/*.csv` e `resultados.json` (por canal, funil, pares, sensibilidade, impacto, omnibus, E2, ponderação D14);
-- o pipeline **não** foi reexecutado do zero por esta verificação (só pelo agente de 25/11).
+- o pipeline foi reexecutado do zero também em 02/12 (mesmos SHA-256 e tabelas idênticas), por IA, não por integrante (`docs/evidencias/verificacao_pipeline.md`).
 
 Uma verificação por IA **não conta** como revisão de um integrante.
 

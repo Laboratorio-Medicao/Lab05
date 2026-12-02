@@ -3,7 +3,7 @@
 Pergunta principal: para um MESMO serviço, o tempo de encerramento e a proporção
 de solicitações encerradas diferem conforme o canal?
 
-Definições (fixadas antes de olhar os resultados; ver FONTE_DA_VERDADE §6 e §9):
+Definições (fixadas antes de olhar os resultados; ver docs/decisoes.md §2 e docs/metodologia.md §6):
 
 * Elegível: registro não inconsistente, de canal comparável (Portal de Serviços,
   PBH APP, Telefone 156, Presencial) e com **seguimento ≥ horizonte** (90 dias):
@@ -513,6 +513,77 @@ def omnibus_por_servico(celulas: dict, p: C.Parametros) -> pd.DataFrame:
     return df
 
 
+def composicao_global_vs_servico(celulas: dict, min_celula: int) -> pd.DataFrame:
+    """Efeito global × efeito dentro do serviço, **na mesma população** (issue P08).
+
+    Compara, para o mesmo conjunto de serviços e o mesmo conjunto de canais:
+
+    * **global agrupado**: V de Cramér (proporção) ou ε² (tempo) calculado ignorando o
+      serviço, sobre as células válidas desses serviços;
+    * **mediana / média ponderada por serviço**: o mesmo tamanho de efeito calculado
+      dentro de cada serviço (as células e a regra de validade do ``omnibus_por_servico``).
+
+    Escopos: (a) todos os serviços com ≥ 3 canais válidos entre os 4 comparáveis; (b) os
+    mesmos, **sem o Presencial** (serviços com Portal, PBH APP e 156 válidos). Os dois
+    escopos permitem separar o efeito do Presencial/JARI do efeito de composição entre
+    Portal, PBH APP e 156. O global dos 4 canais sobre **todos** os serviços (o número
+    de ``comparacao_ingenua``) entra como linha de referência.
+
+    Limite: o V por serviço usa células pequenas e tende a ser inflado pelo acaso; a razão
+    global/mediana deve ser lida como ordem de grandeza, não como fator exato.
+    """
+    escopos = (("4 canais", tuple(C.CANAIS_COMPARAVEIS)),
+               ("sem Presencial", tuple(c for c in C.CANAIS_COMPARAVEIS if c != "presencial")))
+    linhas = []
+    for rotulo, canais in escopos:
+        for medida in ("proporcao", "tempo"):
+            validas = {}
+            for chave, por_canal in celulas.items():
+                if medida == "proporcao":
+                    cs = [c for c in canais if c in por_canal and por_canal[c]["n"] >= min_celula]
+                else:
+                    cs = [c for c in canais
+                          if c in por_canal and len(por_canal[c]["tempos"]) >= min_celula]
+                if len(cs) >= 3:
+                    validas[chave] = cs
+            if not validas:
+                continue
+            efeitos, pesos = [], []
+            agreg_tab = {c: [0, 0] for c in canais}
+            agreg_t = {c: [] for c in canais}
+            for chave, cs in validas.items():
+                pc = celulas[chave]
+                if medida == "proporcao":
+                    tab = [[pc[c]["k_h"], pc[c]["n"] - pc[c]["k_h"]] for c in cs]
+                    efeitos.append(teste_proporcoes(tab)["cramer_v"])
+                    pesos.append(sum(pc[c]["n"] for c in cs))
+                    for c in cs:
+                        agreg_tab[c][0] += pc[c]["k_h"]
+                        agreg_tab[c][1] += pc[c]["n"] - pc[c]["k_h"]
+                else:
+                    efeitos.append(kruskal_wallis([pc[c]["tempos"] for c in cs])["epsilon2"])
+                    pesos.append(sum(len(pc[c]["tempos"]) for c in cs))
+                    for c in cs:
+                        agreg_t[c].append(pc[c]["tempos"])
+            if medida == "proporcao":
+                glob = teste_proporcoes([v for v in agreg_tab.values() if sum(v) > 0])["cramer_v"]
+            else:
+                glob = kruskal_wallis([np.concatenate(v) for v in agreg_t.values() if v])["epsilon2"]
+            e = np.asarray(efeitos, dtype=float)
+            w = np.asarray(pesos, dtype=float)
+            ok = ~np.isnan(e)
+            med = float(np.median(e[ok]))
+            linhas.append({
+                "escopo": rotulo, "medida": "V de Cramér (proporção)" if medida == "proporcao"
+                else "ε² (tempo)",
+                "servicos": int(len(validas)), "n": int(w.sum()),
+                "global_agrupado": float(glob), "mediana_por_servico": med,
+                "media_ponderada_por_servico": float(np.average(e[ok], weights=w[ok])),
+                "razao_global_mediana": float(glob / med) if med > 0 else float("nan"),
+            })
+    return pd.DataFrame(linhas)
+
+
 def comparacao_ingenua(el: pd.DataFrame, horizonte: int) -> dict:
     """Comparação global SEM controlar o serviço (mostra o viés de composição)."""
     out: dict = {}
@@ -683,6 +754,7 @@ def analisar(base: pd.DataFrame, p: C.Parametros | None = None) -> dict:
     omni = omnibus_por_servico(celulas, p)
     estrat = estratificado_por_par(celulas, p)
     ingenua = comparacao_ingenua(el, p.horizonte_dias)
+    composicao = composicao_global_vs_servico(celulas, p.min_celula)
     rank = ranking_servicos(pares, p.top_servicos)
     sens = sensibilidade_horizonte(base, p)
 
@@ -707,6 +779,7 @@ def analisar(base: pd.DataFrame, p: C.Parametros | None = None) -> dict:
         "omnibus_por_servico": omni,
         "estratificado_por_par": estrat,
         "comparacao_ingenua": ingenua,
+        "composicao_global_vs_servico": composicao,
         "ranking_servicos": rank,
         "sensibilidade_horizonte": sens,
         "pressupostos": pressupostos,

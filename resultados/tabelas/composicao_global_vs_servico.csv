@@ -1,0 +1,5 @@
+escopo,medida,servicos,n,global_agrupado,mediana_por_servico,media_ponderada_por_servico,razao_global_mediana
+4 canais,V de Cramér (proporção),58,624491,0.507582,0.0404965,0.101582,12.534
+4 canais,ε² (tempo),58,537880,0.103646,0.00624029,0.020273,16.6092
+sem Presencial,V de Cramér (proporção),45,495404,0.0561463,0.0396144,0.0474149,1.41732
+sem Presencial,ε² (tempo),45,472846,0.122743,0.00521615,0.0178006,23.5313

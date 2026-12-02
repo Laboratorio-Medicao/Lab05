@@ -75,6 +75,7 @@ def gravar_tabelas(r: dict, pasta: Path) -> list[Path]:
         "pares_por_servico": "pares_por_servico", "omnibus_por_servico": "omnibus_por_servico",
         "estratificado_por_par": "pares_ajustados_por_servico",
         "sensibilidade_horizonte": "sensibilidade_horizonte",
+        "composicao_global_vs_servico": "composicao_global_vs_servico",
     }
     nomes.update(NOMES_TABELAS_IMPACTO)
     saidas = []
@@ -147,6 +148,22 @@ def resumo_markdown(r: dict, q: dict) -> str:
               f"- Testes de proporção usados: {r['pressupostos']['testes_proporcao_por_servico']}",
               f"- Mediana da proporção de empates nos tempos: "
               f"{V._n(r['pressupostos']['empates_tempo_mediana_p_empate'], 3)}"]
+    comp = r.get("composicao_global_vs_servico")
+    if comp is not None and len(comp):
+        L += ["", "## Efeito global × efeito dentro do serviço (mesma população)\n",
+              "Tamanho de efeito calculado ignorando o serviço (global agrupado) e dentro de "
+              "cada serviço (mediana e média ponderada), nos mesmos serviços. \"Sem Presencial\" "
+              "separa o efeito do Presencial/JARI. Ordem de grandeza: o V por serviço usa células "
+              "pequenas e tende a ser inflado pelo acaso.\n",
+              "| Escopo | Medida | Serviços | n | Global agrupado | Mediana por serviço | "
+              "Média ponderada por serviço | Global ÷ mediana |",
+              "|---|---|---:|---:|---:|---:|---:|---:|"]
+        for _, x in comp.iterrows():
+            num = (f"{x['global_agrupado']:.3f} | {x['mediana_por_servico']:.3f} | "
+                   f"{x['media_ponderada_por_servico']:.3f} | {x['razao_global_mediana']:.1f}×"
+                   ).replace(".", ",")
+            L.append(f"| {x['escopo']} | {x['medida']} | {int(x['servicos'])} | "
+                     f"{V._fmt(x['n'])} | {num} |")
     L += resumo_impacto(r)
     return "\n".join(L) + "\n"
 

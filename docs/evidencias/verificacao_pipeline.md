@@ -2,7 +2,7 @@
 
 ## Quem verificou
 
-A verificação foi feita por um **agente de IA (Claude Sonnet)**, a pedido do Arthur, na sessão de 25/11/2026. **Não** foi feita por um integrante do grupo. A FONTE_DA_VERDADE §2.3 aceita "segunda pessoa/ferramenta, com registro"; este arquivo é o registro. Quem quiser reforçar a verificação pode repetir os passos abaixo em outra máquina.
+A verificação foi feita por um **agente de IA (Claude Sonnet)**, a pedido do Arthur, na sessão de 25/11/2026. **Não** foi feita por um integrante do grupo. A regra do grupo aceita "segunda pessoa/ferramenta, com registro"; este arquivo é o registro. Quem quiser reforçar a verificação pode repetir os passos abaixo em outra máquina.
 
 Ponto de partida: commit `d87eedd`, em uma worktree nova (`issue-38-verificacao`), com venv novo e sem nenhuma saída gerada na pasta.
 
@@ -78,3 +78,17 @@ Nenhuma diferença real (classe b) foi encontrada. As saídas regeneradas foram 
 - havia duas falhas de portabilidade nos testes e na espera de 1 req/s, corrigidas nesta issue (57 testes passando);
 - 41 números de `resultados.json` mudam na última casa decimal (até 4,3e-15 em termos relativos), o que não altera nenhuma conclusão;
 - a verificação foi feita por um agente de IA, não por um integrante.
+
+## Segunda reexecução do zero (02/12/2026, auditoria P08)
+
+Feita por um **agente de IA (Claude)**, a pedido do grupo, **não por um integrante**. Antes do download, conferido o `robots.txt` do CKAN (igual ao da `etica_robots_ckan.md` §1). Download real dos 10 CSVs a 1 req/s para pasta temporária fora do repositório (apagada logo após o tratamento; nenhum CSV bruto ficou no disco), macOS, Python 3.12.
+
+| Item | Resultado |
+|---|---|
+| SHA-256 dos 10 CSVs vs. `dados/manifesto_coleta.json` | **iguais** |
+| `sha256_base_analitica` | **igual** |
+| 13 tabelas CSV e `resumo.md` (código anterior) | **byte a byte idênticos** |
+| `resultados.json` | só diferenças na última casa decimal (≈ 1e-16) |
+| Testes | 75 passam (74 anteriores + 1 de `composicao_global_vs_servico`) |
+
+Em seguida o código ganhou `composicao_global_vs_servico` (P08); a análise principal e as demais tabelas não mudaram. O manifesto versionado **não** foi substituído (continua `origem: pasta_local`; a proveniência do run original segue como ressalva da auditoria P12).

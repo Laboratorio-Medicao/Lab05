@@ -2,7 +2,7 @@
 
 Tudo o que é decisão de projeto (fonte dos dados, mapa de canais, colunas que
 podem entrar na memória, parâmetros da análise) fica aqui, em um só lugar, para
-que a documentação (``dados/dicionario_de_dados.md`` e FONTE_DA_VERDADE) possa
+que a documentação (``dados/dicionario_de_dados.md`` e ``docs/decisoes.md``) possa
 ser conferida contra o código.
 
 Nada aqui contém dado coletado.
@@ -43,7 +43,8 @@ TENTATIVAS = 3
 # Colunas: LISTA BRANCA. Só estas colunas do CSV da PBH entram na memória.
 # Todas as outras (logradouro, número, bairro, regional, coordenadas, órgão
 # responsável, nível de acesso, indicador do app) são descartadas na leitura e
-# nunca chegam a um DataFrame nem a disco.
+# nunca chegam a um DataFrame nem à base gravada (o CSV bruto, que as contém, fica
+# só na pasta temporária ou no cache externo; ver docs/evidencias/etica_robots_ckan.md).
 # ---------------------------------------------------------------------------
 
 COLUNAS_ORIGEM = {

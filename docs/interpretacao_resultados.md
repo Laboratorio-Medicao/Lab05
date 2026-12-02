@@ -4,7 +4,7 @@
 
 > Estudo **observacional**: tudo aqui é **associação, não causa**. "Encerrada" é encerramento administrativo, **não** prova que o problema do cidadão foi resolvido.
 > Nenhum número foi digitado à mão sem fonte: cada um aponta para um arquivo em `resultados/`, gerado por `python scripts/pipeline.py` com os dados reais (execução de 24/11/2026; colunas de sensibilidade na execução de 25/11/2026, #39).
-> A mudança de metodologia e as decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) **ainda não foram aprovadas pelo professor** (P15, P16).
+> A mudança de metodologia foi **aprovada em aula pelo professor** (informado pelo grupo; sem registro escrito, P15). As decisões de desenho (90 dias, ≥ 30 por célula, estratificação por serviço) **não tiveram validação específica** (P16).
 
 ## 1. Resposta curta
 
@@ -15,7 +15,7 @@
 | Q3. As diferenças se mantêm dentro do serviço? | **Pouco.** Só o par Portal × APP tem sentido consistente nas duas medidas (APP um pouco melhor), e com magnitude desprezível. Nos pares com Presencial o resultado agregado é **inconclusivo** (ver §4) | Fraca a moderada |
 | Q4. Onde a diferença é grande? | Em serviços específicos: Tapa-Buraco (APP 1 dia × 156 19 dias), Informação sobre Multa (Portal 9 × APP 1), Iluminação Pública (APP 75% × 156 36% encerradas) | Forte em cada serviço, mas são poucos casos |
 
-**Mensagem principal:** a maior parte da diferença entre canais que se vê nos números gerais vem de **qual serviço** cada canal atende, e não do canal em si. Quando se compara o mesmo serviço, os canais digitais e o telefone ficam próximos, com exceções pontuais.
+**Mensagem principal:** boa parte da diferença entre canais que se vê nos números gerais vem de **qual serviço** cada canal atende, e não do canal em si. No **tempo** isso vale mesmo entre Portal, APP e 156; na **proporção encerrada**, a diferença global é quase toda do Presencial (JARI) (§3.1). Quando se compara o mesmo serviço, os canais digitais e o telefone ficam próximos, com exceções pontuais.
 
 ## 2. Q1 e Q2: visão por canal (sem ajustar pelo serviço)
 
@@ -30,7 +30,7 @@ Fonte: `resultados/tabelas/metricas_por_canal.csv`, população elegível (1.042
 
 - **Tempo:** Portal e APP têm a mesma mediana; o 156 tem uma mediana quase 7 vezes maior e quase nunca encerra no mesmo dia.
 - **Proporção:** o Presencial destoa muito. Das 50.057 solicitações presenciais elegíveis, **44.391 (88,7%) são recursos à JARI** (`pares_por_servico.csv`), serviço que fica "em andamento" no sistema (1,2% encerradas). Sem a JARI, o retrato do Presencial muda completamente.
-- **Teste global** (`resultados.json`, `comparacao_ingenua`): qui-quadrado com V de Cramér = 0,46 (associação forte) e Kruskal–Wallis com ε² = 0,077. Esses valores **misturam serviços diferentes** e servem só como ponto de partida.
+- **Teste global** (`resultados.json`, `comparacao_ingenua`): qui-quadrado com V de Cramér = 0,46 (associação forte) e Kruskal–Wallis com ε² = 0,077. Esses valores **misturam serviços diferentes** e servem só como ponto de partida. Não comparar diretamente com a mediana por serviço (§3.1): são populações diferentes.
 
 ## 3. Q3: comparando o mesmo serviço
 
@@ -38,12 +38,23 @@ Fonte: `resultados/tabelas/pares_ajustados_por_servico.csv` e `omnibus_por_servi
 
 ### 3.1 Quanto da diferença some ao controlar o serviço
 
-| Medida | Global (sem ajuste) | Dentro do serviço (58 serviços com ≥ 3 canais) |
-|---|---|---|
-| Proporção (V de Cramér) | 0,46 | mediana 0,040; 12 de 58 serviços com p (Holm) < 0,05 |
-| Tempo (ε²) | 0,077 | mediana 0,006; 24 de 58 serviços com p (Holm) < 0,05 |
+Refeito em 02/12/2026 (auditoria P08). A comparação anterior ("V de 0,46 global contra mediana 0,040 por serviço, cerca de 10 vezes menor") **comparava populações diferentes**: o global usava todos os serviços e os 4 canais; a mediana usava os 58 serviços com 3 canais ou mais. Abaixo, o global agrupado e o efeito dentro do serviço são calculados **nos mesmos serviços**, com e sem o Presencial (`scripts/estatistica.py`, `composicao_global_vs_servico`; `resultados/tabelas/composicao_global_vs_servico.csv`).
 
-O efeito típico dentro de um serviço é **cerca de 10 vezes menor** que o global. É um caso de **confusão pelo tipo de serviço**: cada canal recebe uma mistura diferente de demandas.
+| Escopo (mesmos serviços) | Medida | Serviços | Global agrupado | Mediana por serviço | Média ponderada por serviço | Global ÷ mediana |
+|---|---|---:|---:|---:|---:|---:|
+| 4 canais | V de Cramér (proporção) | 58 | 0,508 | 0,040 | 0,102 | 12,5× |
+| 4 canais | ε² (tempo) | 58 | 0,104 | 0,006 | 0,020 | 16,6× |
+| Sem Presencial (Portal, APP, 156) | V de Cramér (proporção) | 45 | 0,056 | 0,040 | 0,047 | **1,4×** |
+| Sem Presencial (Portal, APP, 156) | ε² (tempo) | 45 | 0,123 | 0,005 | 0,018 | **23,5×** |
+
+Referência: o global sobre **todos** os serviços e os 4 canais (`comparacao_ingenua`) é V = 0,46 e ε² = 0,077; dentro do serviço, 12 de 58 serviços têm p (Holm) < 0,05 na proporção e 24 de 58 no tempo (omnibus).
+
+**Leitura (o que mudou).**
+
+- **Proporção:** a "queda" de 0,51 para 0,040 vem **quase toda do Presencial**, cujas solicitações são 88,7% recursos à JARI (1,2% encerradas). Sem o Presencial, o V global já é pequeno (0,056) e cai só 1,4× ao controlar o serviço. Para Portal, APP e 156, a proporção encerrada **quase não é confundida** pelo serviço.
+- **Tempo:** a queda é grande **mesmo sem o Presencial** (ε² de 0,123 para mediana 0,005; média ponderada 0,018, cerca de 7×). Aqui a explicação é a mistura de serviços: o 156 atende serviços mais demorados (§3.3 item 1), o que infla a diferença global.
+- **Em ambos os casos é confusão pelo tipo de serviço**, mas a mensagem "cerca de 10 vezes menor" **deve ser abandonada**: para a proporção sobrestimava (1,4× sem Presencial) e, para o tempo, subestimava (23×).
+- **Cuidado de leitura:** o V por serviço usa células pequenas (mínimo de 30 por canal) e tende a ser inflado pelo acaso, e a mediana é sensível a esse viés; a média ponderada pelo n é maior que a mediana em todas as linhas (os serviços grandes têm efeito maior). Por isso a razão global ÷ mediana é **ordem de grandeza**, não um fator exato. O escopo "sem Presencial" restringe-se aos 45 serviços em que Portal, APP e 156 têm célula válida.
 
 ### 3.2 Pares de canais
 
@@ -79,7 +90,7 @@ O delta combinado é uma média dos deltas por serviço com peso n_A × n_B, cal
 - No Tapa-Buraco, o Presencial tem só **217 encerradas** contra 94.968 do Portal e 133.634 do APP, e é bem mais lento (mediana de 8 dias contra 3 e 1). Esse único serviço responde por **toda** a vantagem dos canais digitais sobre o Presencial no delta combinado.
 - Com uma ponderação que não favorece o canal maior, ou olhando a mediana por serviço, o sinal **se inverte**: o Presencial passa a ser ligeiramente mais rápido. A contagem de serviços concorda (Portal mais lento em 17 de 20).
 - **Conclusão:** nos pares com Presencial, o delta combinado (−0,17 "pequena" e −0,39 "média") **não deve ser apresentado como resultado**. O tempo do Presencial frente aos canais digitais é **inconclusivo**. Nos três pares sem Presencial o sinal é o mesmo com qualquer ponderação e a magnitude segue desprezível, então a leitura da §3.3 se mantém.
-- **A sensibilidade agora é gerada pelo pipeline (#39, D14).** A análise principal não mudou: o delta combinado continua com peso n_A × n_B, fixado antes de ver os resultados (FONTE_DA_VERDADE §6), e todas as colunas anteriores ficam idênticas. O pipeline passou a acrescentar, em `pares_ajustados_por_servico.csv`, o delta com peso n_A·n_B/(n_A+n_B) (`delta_combinado_harmonico`, com IC e magnitude), o serviço de maior peso e sua fatia (`servico_maior_peso`, `fatia_maior_peso`) e o indicador `delta_sinal_consistente`, que só é verdadeiro quando o delta combinado, o delta alternativo e a mediana por serviço têm o mesmo sinal. A figura `06_comparacao_pares_ajustada.png`, o painel e o resumo mostram o delta alternativo e marcam como **inconclusivo** o tempo dos pares em que os sinais discordam. A dominância por um serviço segue como **ameaça à validade de conclusão**. A tabela acima e o Apêndice ficam como verificação independente, feita a partir de `pares_por_servico.csv`. Portal × Presencial e PBH APP × Presencial seguem inconclusivos no tempo; Telefone 156 × Presencial tem sinais concordantes, mas só 2 serviços (Ouvidoria com ~100% do peso): não interpretar (§3).
+- **A sensibilidade agora é gerada pelo pipeline (#39, D14).** A análise principal não mudou: o delta combinado continua com peso n_A × n_B, fixado antes de ver os resultados, segundo o grupo (`docs/decisoes.md` §2), e todas as colunas anteriores ficam idênticas. O pipeline passou a acrescentar, em `pares_ajustados_por_servico.csv`, o delta com peso n_A·n_B/(n_A+n_B) (`delta_combinado_harmonico`, com IC e magnitude), o serviço de maior peso e sua fatia (`servico_maior_peso`, `fatia_maior_peso`) e o indicador `delta_sinal_consistente`, que só é verdadeiro quando o delta combinado, o delta alternativo e a mediana por serviço têm o mesmo sinal. A figura `06_comparacao_pares_ajustada.png`, o painel e o resumo mostram o delta alternativo e marcam como **inconclusivo** o tempo dos pares em que os sinais discordam. A dominância por um serviço segue como **ameaça à validade de conclusão**. A tabela acima e o Apêndice ficam como verificação independente, feita a partir de `pares_por_servico.csv`. Portal × Presencial e PBH APP × Presencial seguem inconclusivos no tempo; Telefone 156 × Presencial tem sinais concordantes, mas só 2 serviços (Ouvidoria com ~100% do peso): não interpretar (§3).
 
 ## 5. Q4: onde a diferença entre canais é grande
 

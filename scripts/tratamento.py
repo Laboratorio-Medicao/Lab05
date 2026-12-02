@@ -1,10 +1,11 @@
 """Leitura, anonimização e tratamento dos CSVs da PBH — LAB05.
 
-Fluxo (cada passo corresponde a um item da FONTE_DA_VERDADE §8):
+Fluxo (cada passo corresponde a um item de docs/metodologia.md §5):
 
 1. ``ler_csv``: detecta a codificação (UTF-8 com BOM ou cp1252), lê **somente as
    colunas da lista branca** (``config.COLUNAS_ORIGEM``). Logradouro, número,
-   bairro, regional e coordenadas nunca chegam à memória nem a disco.
+   bairro, regional e coordenadas não são carregados nem gravados na base (o CSV
+   bruto os contém e fica só em pasta temporária ou cache externo).
 2. ``tratar``: padroniza texto, normaliza canais, converte datas (dois formatos
    convivem nos arquivos), pseudonimiza o ``Id Ticket``, remove duplicatas, calcula
    o tempo de encerramento e classifica cada registro em **encerrada**, **aberta**

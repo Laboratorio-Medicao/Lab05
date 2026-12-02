@@ -3,7 +3,7 @@
 Laboratório de Experimentação de Software · Engenharia de Software · PUC Minas (Campus Lourdes, noite, 2026/2) · Professor: Danilo Maia
 Atualizado em **25/11/2026** · Metodologia **v3.0** (dados abertos; sem participantes)
 
-> **Leia primeiro:** [docs/metodologia.md](./docs/metodologia.md), [docs/decisoes.md](./docs/decisoes.md) (decisões, pendências e divergências) e [LAB05_FONTE_DA_VERDADE.md](./LAB05_FONTE_DA_VERDADE.md) (requisitos do enunciado).
+> **Leia primeiro:** [docs/metodologia.md](./docs/metodologia.md), [docs/decisoes.md](./docs/decisoes.md) (decisões, pendências e divergências) e o [enunciado oficial](./docs/enunciado/ENUNCIADO_LAB05.pdf) (requisitos).
 
 ## O que é o projeto
 
@@ -59,7 +59,7 @@ O pipeline recusa pastas de CSV bruto dentro do repositório (os originais têm 
 
 ```
 Lab05/
-├── README.md · LAB05_FONTE_DA_VERDADE.md · LAB05_AUDITORIA_COMPLETA.md · requirements.txt
+├── README.md · requirements.txt
 ├── scripts/
 │   ├── config.py         ← fonte, mapa de canais, lista branca de colunas, parâmetros
 │   ├── coleta.py         ← download via API do CKAN (1 req/s, fora do repo)

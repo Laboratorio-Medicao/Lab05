@@ -295,3 +295,27 @@ def test_sensibilidade_e_pressupostos(base_sintetica):
     r = E.analisar(base_sintetica, C.Parametros(min_celula=30))
     assert set(r["sensibilidade_horizonte"]["horizonte_dias"]) == {30, 180}
     assert "independencia" in r["pressupostos"]
+
+
+def test_composicao_global_vs_servico_so_confusao_de_servico():
+    """Dentro de cada serviço a taxa é igual nos canais (V = 0); entre serviços e com
+    mix de canais diferente, o global agrupado é grande (confusão pelo serviço)."""
+    def cel(n, taxa, tempo):
+        k = int(round(n * taxa))
+        return {"servico": "s", "n": n, "k_h": k, "k_enc": k,
+                "tempos": (np.arange(n) % 10 + float(tempo))}
+    # serviço A: taxa 0,9 em todos os canais; serviço B: taxa 0,1 em todos; mix diferente
+    celulas = {
+        "a": {"portal_servicos": cel(900, 0.9, 1), "pbh_app": cel(300, 0.9, 1),
+              "telefone_156": cel(100, 0.9, 1), "presencial": cel(100, 0.9, 1)},
+        "b": {"portal_servicos": cel(100, 0.1, 9), "pbh_app": cel(300, 0.1, 9),
+              "telefone_156": cel(900, 0.1, 9), "presencial": cel(900, 0.1, 9)},
+    }
+    df = E.composicao_global_vs_servico(celulas, min_celula=30)
+    prop = df[(df.escopo == "4 canais") & df.medida.str.startswith("V")].iloc[0]
+    assert prop.servicos == 2
+    assert prop.mediana_por_servico == pytest.approx(0.0, abs=1e-9)
+    assert prop.global_agrupado > 0.3
+    sem = df[(df.escopo == "sem Presencial") & df.medida.str.startswith("V")].iloc[0]
+    assert sem.mediana_por_servico == pytest.approx(0.0, abs=1e-9)
+    assert sem.global_agrupado > 0.3

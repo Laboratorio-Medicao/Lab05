@@ -49,6 +49,17 @@ Robustez (D14): o delta combinado usa peso n_A·n_B; a ponderação alternativa 
 - Testes de proporção usados: {'qui2': 213, 'fisher': 56, 'degenerado': 17}
 - Mediana da proporção de empates nos tempos: 0,027
 
+## Efeito global × efeito dentro do serviço (mesma população)
+
+Tamanho de efeito calculado ignorando o serviço (global agrupado) e dentro de cada serviço (mediana e média ponderada), nos mesmos serviços. "Sem Presencial" separa o efeito do Presencial/JARI. Ordem de grandeza: o V por serviço usa células pequenas e tende a ser inflado pelo acaso.
+
+| Escopo | Medida | Serviços | n | Global agrupado | Mediana por serviço | Média ponderada por serviço | Global ÷ mediana |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4 canais | V de Cramér (proporção) | 58 | 624.491 | 0,508 | 0,040 | 0,102 | 12,5× |
+| 4 canais | ε² (tempo) | 58 | 537.880 | 0,104 | 0,006 | 0,020 | 16,6× |
+| sem Presencial | V de Cramér (proporção) | 45 | 495.404 | 0,056 | 0,040 | 0,047 | 1,4× |
+| sem Presencial | ε² (tempo) | 45 | 472.846 | 0,123 | 0,005 | 0,018 | 23,5× |
+
 ## Impacto estimado (associação, não causa)
 
 Estimativa de contrafactual hipotético: o que mudaria se os pedidos do segundo canal (B) tivessem o desempenho do primeiro (A) no mesmo serviço. É associação, não causa: o cidadão escolhe o canal e encerrar não significa resolver.

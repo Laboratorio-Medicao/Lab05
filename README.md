@@ -1,7 +1,7 @@
 # LAB05 — Canais de atendimento da PBH: tempo e taxa de encerramento
 
 Laboratório de Experimentação de Software · Engenharia de Software · PUC Minas (Campus Lourdes, noite, 2026/2) · Professor: Danilo Maia
-Atualizado em **25/11/2026** · Metodologia **v3.0** (dados abertos; sem participantes)
+Atualizado em **03/12/2026** · Metodologia **v3.0** (dados abertos; sem participantes)
 
 > **Leia primeiro:** [docs/metodologia.md](./docs/metodologia.md), [docs/decisoes.md](./docs/decisoes.md) (decisões, pendências e divergências) e o [enunciado oficial](./docs/enunciado/ENUNCIADO_LAB05.pdf) (requisitos).
 

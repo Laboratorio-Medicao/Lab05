@@ -389,7 +389,7 @@ As fontes 1 a 8 constam no repositório (acessos de 20/11/2026, salvo indicaçã
 10. Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences*, 2ª ed. Hillsdale: Lawrence Erlbaum Associates. (Limiares do h de Cohen.)
 11. Basili, V. R.; Caldiera, G.; Rombach, H. D. (1994). The Goal Question Metric Approach. In: Marciniak, J. J. (ed.). *Encyclopedia of Software Engineering*, v. 1, p. 528–532. New York: John Wiley & Sons.
 12. Wohlin, C.; Runeson, P.; Höst, M.; Ohlsson, M. C.; Regnell, B.; Wesslén, A. (2012). *Experimentation in Software Engineering*. Berlin: Springer. (Processo de experimentação, citado na Aula 8.)
-13. Maia, D. *Medição e Experimentação em Engenharia de Software*, Aula 8: categorias de pesquisa (slides 5 a 12). PUC Minas, 2º/2025. (Opções das sete categorias, Seção 4.)
+13. Maia, D. *Medição e Experimentação em Engenharia de Software*, Aula 8: categorias de pesquisa (slides 5 a 12). PUC Minas, 2026/2. (Opções das sete categorias, Seção 4.)
 
 ## Apêndice A. Como reproduzir
 

@@ -1,6 +1,6 @@
 # Canais de atendimento da PBH: tempo e taxa de encerramento
 
-**Autores:** Marcos Alberto Ferreira Pinto (A, Planejamento e Método) · Guilherme Vieira (B, Instrumentação e Operação) · Arthur Soares (C, Análise e Impacto)
+**Autores:** Marcos Alberto Ferreira Pinto (A, Planejamento e Método) · Guilherme de Almeida Rocha Vieira (B, Instrumentação e Operação) · Arthur Soares (C, Análise e Impacto)
 
 **Disciplina:** Laboratório de Experimentação de Software, PUC Minas, 2026/2 · **Professor:** Danilo Maia
 

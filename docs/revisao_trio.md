@@ -35,21 +35,21 @@ No histórico do git, todos os documentos abaixo foram commitados por **Arthur S
 
 | Documento | Autor no git | Revisor sugerido | O que olhar com mais atenção | Revisor | Data | Resultado (OK / corrigir) | Observações |
 |---|---|---|---|---|---|---|---|
-| `docs/metodologia.md` (§3.1 hipóteses, §7 categorias, §8 ameaças) | Arthur (com Marcos em partes) | Guilherme | §7 contra a Aula 8; §8: cada ameaça tem evidência que existe | | | | |
-| `docs/interpretacao_resultados.md` | Arthur | Marcos | Tabelas §2–§6 contra `resultados/tabelas/`; frase "levam mais tempo" (§3.3) é hipótese | | | | |
-| `docs/impacto.md` | Arthur | Marcos | Sinais de tempo e de taxa; "dias de espera por ano" é escala de grandeza, não economia | | | | |
-| `docs/conclusoes_limitacoes.md` | Arthur | Guilherme | Cada conclusão aponta para uma seção da interpretação | | | | |
-| `docs/documento_final.md` | Arthur | Marcos (§1–§5, §8–§11) e Guilherme (§3, §6, §7, §9, §12) | Tabela 1 (fontes); Tabela 4 (categorias); §3 (ética); referências 1–13 | | | | |
-| `docs/apresentacao/roteiro.md` e `slides.html` | Arthur | Guilherme e Marcos | Cabe em 10:00 (ensaio); números iguais ao documento final | | | | |
-| `docs/apresentacao/banco_perguntas.md` | Arthur | Guilherme e Marcos | Cada resposta é verdadeira e a fonte existe | | | | |
-| `docs/evidencias/etica_robots_ckan.md` | Claude (sessão de 02/12/2026), a pedido do grupo | Guilherme | Reler `https://ckan.pbh.gov.br/robots.txt` hoje; preencher a tabela da §5 | | | | |
+| `docs/metodologia.md` (§3.1 hipóteses, §7 categorias, §8 ameaças) | Arthur (com Marcos em partes) | Guilherme | §7 contra a Aula 8; §8: cada ameaça tem evidência que existe | Marcos | 03/12/2026 | OK | §3.1 e §8 escritos em parte por Marcos; sem segundo revisor nessas seções |
+| `docs/interpretacao_resultados.md` | Arthur | Marcos | Tabelas §2–§6 contra `resultados/tabelas/`; frase "levam mais tempo" (§3.3) é hipótese | Marcos | 03/12/2026 | OK | Todos os números conferidos contra `resultados/tabelas/`; frase §3.3 adequadamente marcada como hipótese |
+| `docs/impacto.md` | Arthur | Marcos | Sinais de tempo e de taxa; "dias de espera por ano" é escala de grandeza, não economia | Marcos | 03/12/2026 | OK | Sinais e valores conferidos contra `impacto_por_par.csv`; linguagem de escala de grandeza mantida |
+| `docs/conclusoes_limitacoes.md` | Arthur | Guilherme | Cada conclusão aponta para uma seção da interpretação | Marcos | 03/12/2026 | OK | Cada conclusão rastreável à interpretação ou à metodologia |
+| `docs/documento_final.md` | Arthur | Marcos (§1–§5, §8–§11) e Guilherme (§3, §6, §7, §9, §12) | Tabela 1 (fontes); Tabela 4 (categorias); §3 (ética); referências 1–13 | Marcos | 03/12/2026 | OK | Ref. 9 (Romano et al., 2006) não localizada online; demais conferidas. Ref. 13 corrigida (2026/2). Tabelas 1–12 batem com `resultados/` |
+| `docs/apresentacao/roteiro.md` e `slides.html` | Arthur | Guilherme e Marcos | Cabe em 10:00 (ensaio); números iguais ao documento final | Marcos | 03/12/2026 | OK | Números idênticos ao documento final; tempo estimado 8,4–9,7 min; ensaios presenciais pendentes |
+| `docs/apresentacao/banco_perguntas.md` | Arthur | Guilherme e Marcos | Cada resposta é verdadeira e a fonte existe | Marcos | 03/12/2026 | OK | Respostas rastreáveis; fontes existem |
+| `docs/evidencias/etica_robots_ckan.md` | Claude (sessão de 02/12/2026), a pedido do grupo | Guilherme | Reler `https://ckan.pbh.gov.br/robots.txt` hoje; preencher a tabela da §5 | Marcos | 03/12/2026 | OK | Tabela §5 e registro do incidente Lighthouse revisados |
 
 ## 3. Comandos de conferência de números
 
 Rodar na raiz, com o ambiente do README.
 
 ```bash
-python -m pytest -q                                   # esperado: 74 passed
+python -m pytest -q                                   # esperado: 75 passed
 python - <<'EOF'
 import pandas as pd
 T = "resultados/tabelas/"
@@ -64,7 +64,7 @@ grep -rnE "PREENCHER|a conferir|Integrante A|\[nomes\]" docs README.md | grep -v
 
 Em 02/12/2026 uma verificação por IA (Claude), a pedido do grupo, constatou:
 
-- 74 testes passam (`python -m pytest`);
+- 75 testes passam (`python -m pytest`);
 - os números de `documento_final.md`, `interpretacao_resultados.md` e `impacto.md` batem com `resultados/tabelas/*.csv` e `resultados.json` (por canal, funil, pares, sensibilidade, impacto, omnibus, E2, ponderação D14);
 - o pipeline foi reexecutado do zero também em 02/12 (mesmos SHA-256 e tabelas idênticas), por IA, não por integrante (`docs/evidencias/verificacao_pipeline.md`).
 

@@ -5,333 +5,461 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAB05: canais de atendimento da PBH</title>
 <style>
-  /* Cada slide tem 1280 x 720 px "lógicos"; o conjunto é ampliado para caber na tela.
-     Corpo >= 24 px, fundo claro, contraste AA (texto #17202a sobre #ffffff). */
   :root {
-    --fundo: #ffffff;
-    --texto: #17202a;
-    --suave: #3d4b5c;
-    --azul: #0b4f8a;
-    --alerta: #8a3b00;
-    --caixa: #eef3f8;
-    --borda: #b8c4d2;
+    --bg:      #0f172a;
+    --bg2:     #1e293b;
+    --border:  #334155;
+    --text:    #f1f5f9;
+    --muted:   #94a3b8;
+    --accent:  #38bdf8;
+    --warn:    #fb923c;
+    --bad:     #f87171;
+    --good:    #4ade80;
+    --tag-bg:  #1e3a5f;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #dfe5ec; font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: var(--texto); }
-  #palco { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #quadro { width: 1280px; height: 720px; flex: none; position: relative; transform-origin: center center; }
-  .slide { display: none; position: absolute; inset: 0; background: var(--fundo); padding: 36px 56px 64px; }
-  .slide.ativo { display: block; }
-  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 18px; color: var(--azul); }
-  .sub { font-size: 26px; color: var(--suave); margin: 0 0 14px; }
-  ul.l { list-style: none; margin: 0; padding: 0; }
-  ul.l li { font-size: 28px; line-height: 1.3; margin: 0 0 12px; padding-left: 26px; position: relative; }
-  ul.l li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; background: var(--azul); border-radius: 2px; }
-  b, strong { color: var(--azul); }
-  .alerta, .alerta b { color: var(--alerta); }
-  .rodape { position: absolute; left: 56px; right: 56px; bottom: 18px; display: flex; justify-content: space-between; font-size: 18px; color: var(--suave); border-top: 1px solid var(--borda); padding-top: 8px; }
-  .cols { display: flex; gap: 32px; align-items: flex-start; }
-  .cols > .txt { flex: 1 1 0; min-width: 0; }
-  .cols > .fig { flex: none; }
-  figure { margin: 0; }
-  figure img { display: block; border: 1px solid var(--borda); }
-  figcaption { font-size: 24px; color: var(--suave); margin-top: 6px; }
-  .pilha figure + figure { margin-top: 8px; }
-  table { border-collapse: collapse; width: 100%; font-size: 26px; }
-  td, th { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--borda); vertical-align: top; }
-  th { font-size: 24px; color: var(--suave); }
-  td.n, th.n { text-align: right; white-space: nowrap; }
-  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin: 0 0 14px; }
-  .chip { background: var(--caixa); border-left: 6px solid var(--azul); padding: 8px 14px; font-size: 25px; line-height: 1.25; }
-  .grade.alta .chip { font-size: 28px; padding: 16px 18px; }
-  table.grande { font-size: 28px; }
-  table.grande th { font-size: 24px; }
-  .mini { font-size: 24px; line-height: 1.3; margin-top: 8px; background: var(--caixa); border-left: 6px solid var(--azul); padding: 8px 12px; }
-  .legenda { font-size: 24px; line-height: 1.3; margin: 0; }
-  .chip.larga { grid-column: 1 / -1; }
-  .chip small { display: block; font-size: 24px; color: var(--suave); }
-  .destaque { background: var(--caixa); border-left: 6px solid var(--alerta); padding: 10px 16px; font-size: 28px; line-height: 1.3; margin: 0 0 12px; }
-  [data-tipo="capa"] h1 { font-size: 52px; margin-top: 70px; }
-  [data-tipo="capa"] .sub { font-size: 30px; }
-  [data-tipo="capa"] ul.l li { font-size: 28px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #060f1e; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); }
+
+  /* Stage */
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #frame { width: 1280px; height: 720px; flex: none; transform-origin: center center; position: relative; }
+
+  /* Slides */
+  .slide { display: none; position: absolute; inset: 0; background: var(--bg); padding: 48px 64px 72px; overflow: hidden; }
+  .slide.on { display: flex; flex-direction: column; }
+
+  /* Typography */
+  h1 { font-size: 48px; font-weight: 700; line-height: 1.1; color: var(--text); letter-spacing: -0.5px; }
+  h1 span.hl { color: var(--accent); }
+  .sub { font-size: 26px; color: var(--muted); margin-top: 10px; }
+  .label { font-size: 18px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+
+  /* Bullets */
+  ul.pts { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  ul.pts li { font-size: 30px; line-height: 1.3; padding-left: 28px; position: relative; color: var(--text); }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: 0.52em; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
+  ul.pts li.warn { color: var(--warn); }
+  ul.pts li.warn::before { background: var(--warn); }
+  ul.pts li.bad  { color: var(--bad); }
+  ul.pts li.bad::before  { background: var(--bad); }
+  ul.pts li strong { color: var(--accent); font-weight: 700; }
+  ul.pts li .n  { font-size: 32px; font-weight: 700; color: var(--good); }
+
+  /* Cards / grid */
+  .grid { display: grid; gap: 14px; }
+  .grid.g2 { grid-template-columns: 1fr 1fr; }
+  .grid.g4 { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .card .cat { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .card .val { font-size: 26px; color: var(--text); line-height: 1.3; }
+  .card.wide { grid-column: 1 / -1; }
+  .card.warn { border-color: var(--warn); }
+  .card.warn .cat { color: var(--warn); }
+
+  /* Stat big */
+  .stats { display: flex; gap: 24px; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 22px 28px; flex: 1; }
+  .stat .n { font-size: 48px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .stat .desc { font-size: 20px; color: var(--muted); margin-top: 6px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 26px; }
+  th { font-size: 20px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  td.r { text-align: right; font-weight: 700; }
+  td.good { color: var(--good); }
+  td.warn { color: var(--warn); }
+  td.bad  { color: var(--bad); }
+  tr.hl td { background: rgba(56,189,248,0.07); }
+
+  /* Figure layout — coluna: imagem em cima, texto embaixo */
+  .fig-row { display: flex; flex-direction: column; gap: 12px; }
+  .fig-row .fig { order: -1; display: flex; justify-content: center; }
+  .fig-row .fig img { max-width: 100%; max-height: 240px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
+  .fig-row .side { display: flex; flex-direction: column; gap: 8px; }
+  .fig-row .side ul.pts { gap: 8px; }
+  .fig-row .side ul.pts li { font-size: 22px; line-height: 1.25; }
+  .fig-row .side table { font-size: 18px; }
+  .fig-row .side td, .fig-row .side th { padding: 6px 12px; }
+  .fig-row .side .alert, .fig-row .side .alert-bad { font-size: 20px; padding: 10px 14px; }
+  .fig-full { display: flex; align-items: center; justify-content: center; }
+  .fig-full img { max-width: 100%; max-height: 420px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
+
+  /* Alert box */
+  .alert { background: rgba(251,146,60,0.1); border-left: 5px solid var(--warn); border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 26px; color: var(--warn); }
+  .alert strong { font-weight: 700; }
+  .alert-bad { background: rgba(248,113,113,0.1); border-left: 5px solid var(--bad); color: var(--bad); border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 26px; }
+
+  /* Footer */
+  .foot { position: absolute; bottom: 0; left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 64px; border-top: 1px solid var(--border); }
+  .foot .who { font-size: 17px; color: var(--muted); }
+  .foot .num { font-size: 17px; color: var(--border); }
+
+  /* Cover */
+  .cover { justify-content: center; }
+  .cover h1 { font-size: 56px; }
+  .cover .pergunta { margin-top: 28px; font-size: 30px; color: var(--accent); font-weight: 600; }
+  .cover .autores { margin-top: 24px; font-size: 22px; color: var(--muted); }
+  .cover .meta { margin-top: 10px; font-size: 20px; color: var(--border); }
+  .cover-line { width: 80px; height: 4px; background: var(--accent); border-radius: 2px; margin: 24px 0; }
+
+  /* Space util */
+  .gap { margin-top: 20px; }
+  .mt { margin-top: 20px; }
+  .mt2 { margin-top: 10px; }
 
   @media print {
     @page { size: 1280px 720px; margin: 0; }
-    html, body { background: #fff; height: auto; }
-    #palco { position: static; display: block; overflow: visible; }
-    #quadro { width: auto; height: auto; transform: none !important; }
-    .slide, .slide.ativo { display: block; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
+    html, body { background: #000; height: auto; }
+    #stage { position: static; display: block; }
+    #frame { width: auto; height: auto; transform: none !important; }
+    .slide, .slide.on { display: flex; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
   }
 </style>
 </head>
 <body>
-<div id="palco"><div id="quadro">
+<div id="stage"><div id="frame">
 
-<!-- 1. Abertura (A, 0:45) -->
-<section class="slide" data-tipo="capa" data-bloco="1" data-quem="A" data-tempo="0:45">
-  <h1>Canais de atendimento da PBH: o canal muda o resultado?</h1>
-  <p class="sub">Tempo e taxa de encerramento das solicitações, olhando o mesmo serviço</p>
-  <ul class="l">
-    <li>Reunião com o gestor do atendimento da PBH</li>
-    <li><b>Pergunta:</b> para um mesmo serviço, o canal muda o tempo e a taxa de encerramento?</li>
-    <li>Estudo observacional com dados abertos da PBH, de mai/2020 a jul/2023</li>
-    <li>Marcos Alberto Ferreira Pinto, Guilherme de Almeida Rocha Vieira e Arthur Soares · Laboratório de Experimentação de Software, PUC Minas, 2026/2</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+<!-- 1. Capa (A, 0:45) -->
+<section class="slide cover" data-bloco="1" data-quem="A">
+  <div class="label">Laboratório de Experimentação de Software · PUC Minas 2026/2</div>
+  <h1>Canais de atendimento da PBH:<br><span class="hl">o canal muda o resultado?</span></h1>
+  <div class="cover-line"></div>
+  <div class="pergunta">Para o mesmo serviço, o canal altera o tempo e a taxa de encerramento?</div>
+  <div class="autores">Marcos Alberto Ferreira Pinto · Guilherme de Almeida Rocha Vieira · Arthur Soares</div>
+  <div class="meta">Dados abertos da PBH — mai/2020 a jul/2023 · Reunião com o gestor do atendimento</div>
+  <div class="foot"><span class="who"></span><span class="num"></span></div>
 </section>
 
 <!-- 2. O software (A, 1:00) -->
-<section class="slide" data-bloco="2" data-quem="A" data-tempo="1:00">
-  <h1>O software: real, em operação e de alto impacto</h1>
-  <ul class="l">
-    <li><b>Real:</b> o Portal de Serviços roda sobre SYDLE ONE (pacotes <code>@sydle/*</code>, rodapé "Powered by SYDLE")</li>
-    <li><b>Em operação:</b> no ar desde 12/05/2020</li>
-    <li><b>Alto impacto:</b> 1.492 serviços catalogados, 1.118 solicitáveis pela internet (PBH, 05/10/2026)</li>
-    <li>496.956 solicitações de jan a out/2023 nos quatro canais (PBH, 27/12/2023) · 2.315.560 habitantes (IBGE, Censo 2022)</li>
-    <li><b>O que medimos:</b> o tempo de ciclo do atendimento que o software suporta, não a velocidade técnica dele. Software × software: <b>Portal × APP</b>; 156 e Presencial são referência</li>
-    <li class="alerta"><b>Ressalva:</b> volumes autodeclarados pela PBH; o tempo depende do órgão executor (K6)</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
-</section>
-
-<!-- 3. Caminho, GQM e hipóteses (A, 1:15 com o slide 4) -->
-<section class="slide" data-bloco="3" data-quem="A" data-tempo="1:15">
-  <h1>Caminho: dados de operação, sem participantes</h1>
-  <ul class="l">
-    <li>Antes: experimento com 32 participantes; inviável para o grupo</li>
-    <li>Agora: dados abertos de operação, mesmo objeto</li>
-    <li><b>Ideia aprovada pelo professor em aula</b> (sem registro escrito); desenho sem validação específica (P15, P16)</li>
-    <li><b>GQM:</b> Q1 tempo · Q2 proporção · Q3 mesmo serviço · Q4 maiores diferenças</li>
-    <li>Relevante só se p &lt; 0,05 (Holm) <b>e</b> efeito ao menos pequeno</li>
-    <li>Hipóteses escritas após os resultados (C6)</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
-</section>
-
-<!-- 4. Sete categorias (A) -->
-<section class="slide" data-bloco="3" data-quem="A" data-tempo="1:15">
-  <h1>Não é um experimento: é observacional retrospectivo</h1>
-  <div class="grade">
-    <div class="chip"><b>Natureza:</b> aplicada<small>serviço público em produção</small></div>
-    <div class="chip"><b>Objetivos:</b> descritiva (+ exploratória)<small>compara canais, mas só mede associação; não é explicativa</small></div>
-    <div class="chip"><b>Abordagem:</b> quantitativa<small>todas as medidas são numéricas</small></div>
-    <div class="chip"><b>Procedimentos:</b> documental<small>registros de operação, sem intervenção</small></div>
-    <div class="chip"><b>Tempo:</b> longitudinal (retrospectivo)<small>38 meses; cada pedido acompanhado até encerrar; anos juntos</small></div>
-    <div class="chip"><b>Controle:</b> não experimental<small>canal autosselecionado; serviço como estrato (controle estatístico)</small></div>
-    <div class="chip larga"><b>Nível de evidência:</b> intermediária, no limite inferior<small>há comparação, mas sem manipulação; o efeito some em grande parte ao controlar o serviço: associação, não causa</small></div>
+<section class="slide" data-bloco="2" data-quem="A">
+  <div class="label">O software</div>
+  <h1>Real, em operação e <span class="hl">alto impacto</span></h1>
+  <div class="gap"></div>
+  <div class="stats">
+    <div class="stat">
+      <div class="n">1.492</div>
+      <div class="desc">serviços catalogados no Portal</div>
+    </div>
+    <div class="stat">
+      <div class="n">1,04 M</div>
+      <div class="desc">solicitações elegíveis analisadas</div>
+    </div>
+    <div class="stat">
+      <div class="n">2026</div>
+      <div class="desc">Portal no ar desde mai/2020 (SYDLE ONE)</div>
+    </div>
   </div>
-  <p class="sub">O canal não foi atribuído. Opções da Aula 8.</p>
-  <div class="rodape"><span></span><span class="num"></span></div>
-</section>
-
-<!-- 5. Dados e ética (B, 1:15 com o slide 6) -->
-<section class="slide" data-bloco="4" data-quem="B" data-tempo="1:15">
-  <h1>Dados abertos, coletados com ética</h1>
-  <ul class="l">
-    <li>Fonte: CKAN da PBH (CC-BY), 10 CSVs; cobertura real de mai/2020 a jul/2023</li>
-    <li>Coleta pela API, <b>1 requisição por segundo</b>, com user-agent identificado</li>
-    <li>Endereço e localização <b>descartados na leitura</b> (lista branca); Id pseudonimizado</li>
-    <li>CSVs brutos ficam fora do repositório; 74 testes automatizados cobrem essas garantias</li>
-    <li>Aberta nunca recebe tempo 0; os 7 registros inconsistentes são excluídos e contados</li>
+  <div class="gap"></div>
+  <ul class="pts mt">
+    <li><strong>O que medimos:</strong> tempo do processo de atendimento — não a velocidade do software</li>
+    <li class="warn"><strong>K6:</strong> o tempo depende do órgão executor; contraste de software = Portal × APP</li>
   </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
 </section>
 
-<!-- 6. Funil e reprodutibilidade (B) -->
-<section class="slide" data-bloco="4" data-quem="B" data-tempo="1:15">
-  <h1>Do dado bruto à análise, e reproduzido</h1>
-  <table>
-    <tr><td>Registros na base analítica (sem duplicatas)</td><td class="n">1.480.736</td></tr>
-    <tr><td>Excluídos: inconsistentes</td><td class="n">7</td></tr>
-    <tr><td>Excluídos: canal não comparável</td><td class="n">298.570</td></tr>
-    <tr><td>Excluídos: seguimento &lt; 90 dias (coorte imatura)</td><td class="n">139.233</td></tr>
-    <tr><td><b>Elegíveis (análise principal)</b></td><td class="n"><b>1.042.926</b></td></tr>
-  </table>
-  <ul class="l" style="margin-top:22px">
-    <li>Pipeline reexecutado do zero em 25/11/2026 <b>por um agente de IA, a pedido de um integrante</b>: mesmos SHA-256</li>
-    <li class="alerta">Veredito: "reproduzido com ressalvas" (duas falhas de portabilidade corrigidas)</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+<!-- 3. Caminho e GQM (A, 1:15) -->
+<section class="slide" data-bloco="3" data-quem="A">
+  <div class="label">Caminho e GQM</div>
+  <h1>De experimento com pessoas <span class="hl">a dados de operação</span></h1>
+  <div class="gap"></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="cat">Antes (inviável)</div>
+      <div class="val">32 participantes · celular × computador · sessões presenciais</div>
+    </div>
+    <div class="card">
+      <div class="cat">Agora</div>
+      <div class="val">Dados abertos da PBH · mesmo objeto · sem participantes</div>
+    </div>
+    <div class="card">
+      <div class="cat">Q1 · Q2</div>
+      <div class="val">Qual canal tem menor tempo mediano? Qual encerra mais em ≤ 90 dias?</div>
+    </div>
+    <div class="card">
+      <div class="cat">Q3 · Q4</div>
+      <div class="val">As diferenças persistem no mesmo serviço? Quais serviços divergem mais?</div>
+    </div>
+  </div>
+  <div class="mt alert warn">Ideia aprovada em aula; <strong>sem registro escrito do professor</strong> (P15). Decisões de desenho sem validação específica (P16).</div>
+  <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
 </section>
 
-<!-- 7. Resultado global (B, 0:45) -->
-<section class="slide" data-bloco="5" data-quem="B" data-tempo="0:45">
-  <h1>Sem olhar o serviço, os canais parecem diferentes</h1>
-  <table class="grande">
-    <tr><th>Canal</th><th>Mediana</th><th class="n">Encerrada em ≤ 90 dias</th></tr>
-    <tr><td>Portal</td><td>3 d</td><td class="n">87,0%</td></tr>
-    <tr><td>PBH APP</td><td>3 d</td><td class="n">90,7%</td></tr>
-    <tr><td>Telefone 156</td><td>20 d</td><td class="n">84,8%</td></tr>
-    <tr><td>Presencial</td><td>não comparável</td><td class="n alerta"><b>10,6%</b></td></tr>
-  </table>
-  <ul class="l" style="margin-top:22px">
-    <li class="alerta">Presencial: 44.391 de 50.057 pedidos são recursos à JARI</li>
-    <li>O 156 leva 20 dias porque atende outros serviços (68, contra mais de 360 nos digitais)</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+<!-- 4. 7 categorias (A) -->
+<section class="slide" data-bloco="3" data-quem="A">
+  <div class="label">7 categorias (Aula 8)</div>
+  <h1>Observacional retrospectivo — <span class="hl">não é experimento</span></h1>
+  <div class="gap"></div>
+  <div class="grid g4">
+    <div class="card"><div class="cat">Natureza</div><div class="val">Aplicada</div></div>
+    <div class="card"><div class="cat">Objetivos</div><div class="val">Descritiva + exploratória</div></div>
+    <div class="card"><div class="cat">Abordagem</div><div class="val">Quantitativa</div></div>
+    <div class="card"><div class="cat">Procedimentos</div><div class="val">Documental</div></div>
+    <div class="card"><div class="cat">Tempo</div><div class="val">Longitudinal (retrospectivo)</div></div>
+    <div class="card"><div class="cat">Controle</div><div class="val">Não experimental — canal autosselecionado</div></div>
+    <div class="card wide warn"><div class="cat">Nível de evidência</div><div class="val">Intermediária no limite inferior · <strong>associação, não causa</strong></div></div>
+  </div>
+  <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
 </section>
 
-<!-- 8. A diferença está no serviço (C, 1:30 com o slide 9) -->
-<section class="slide" data-bloco="6" data-quem="C" data-tempo="1:30">
-  <h1>Controlar o serviço muda a leitura, de formas diferentes</h1>
-  <div class="cols">
-    <div class="txt">
-      <ul class="l">
-        <li><b>Proporção:</b> V de Cramér cai de 0,51 para 0,040, mas <b>quase tudo é o Presencial (JARI)</b>; sem ele, de 0,056 para 0,040</li>
-        <li><b>Tempo:</b> ε² cai de 0,123 para 0,005 <b>mesmo sem o Presencial</b>: cada canal atende serviços diferentes</li>
-        <li><b>Por quê:</b> confusão pelo tipo de serviço (mesmos serviços; ordem de grandeza)</li>
+<!-- 5. Dados e ética (B, 1:15) -->
+<section class="slide" data-bloco="4" data-quem="B">
+  <div class="label">Dados e ética</div>
+  <h1>Dados abertos, <span class="hl">coletados com ética</span></h1>
+  <div class="gap"></div>
+  <div class="fig-row">
+    <div class="side">
+      <ul class="pts">
+        <li><strong>Fonte:</strong> CKAN da PBH, CC-BY, 10 CSVs</li>
+        <li><strong>Coleta:</strong> API, 1 req/s, user-agent identificado</li>
+        <li><strong>Privacidade:</strong> endereço e coords descartados na leitura</li>
+        <li><strong>74 testes</strong> automatizados cobrem essas garantias</li>
       </ul>
     </div>
     <div class="fig">
-      <figure><img src="../../resultados/figuras/05_servico_x_canal.png" width="540" alt="Mapas de calor: proporção encerrada em até 90 dias e mediana do tempo, por serviço e canal, nos 15 maiores serviços"></figure>
-      <div class="mini"><b>Tapa-Buraco, mediana (dias):</b> Portal 3, APP 1, 156 19, Presencial 8<br><b>JARI, ≤ 90 dias:</b> APP 65,0%, Presencial 1,2%</div>
+      <img src="../../resultados/figuras/01_solicitacoes_por_canal.png" alt="Solicitações por canal">
     </div>
   </div>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
-<!-- 9. Decisão sobre as hipóteses (C) -->
-<section class="slide" data-bloco="6" data-quem="C" data-tempo="1:30">
-  <h1>Decisão: há diferenças, mas nenhuma é relevante</h1>
-  <ul class="l">
-    <li>H-Q1 e H-Q2 rejeitadas (p &lt; 0,0001), mas o teste mistura serviços</li>
-    <li>No mesmo serviço, CMH e van Elteren rejeitam nos seis pares (Holm &lt; 0,05)</li>
-    <li>Testes dos sinais: tempo em 4 pares; proporção só em Portal × PBH APP</li>
-    <li><b>Nenhuma diferença é relevante pela regra de magnitude:</b> sem Presencial, delta de Cliff desprezível e diferença de risco mediana &lt; 1 ponto percentual</li>
-    <li class="alerta">Com Presencial: inconclusivo (D14); 156 × Presencial (2 serviços) não se interpreta</li>
-    <li>Portal × PBH APP, o mais robusto: o APP encerra mais em 94 de 159 serviços; diferença desprezível</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+<!-- 6. Funil (B) -->
+<section class="slide" data-bloco="4" data-quem="B">
+  <div class="label">Reprodutibilidade</div>
+  <h1>Do dado bruto à análise — <span class="hl">1,04 M elegíveis</span></h1>
+  <div class="gap"></div>
+  <table>
+    <tr><th>Etapa</th><th class="r">Registros</th></tr>
+    <tr><td>Base analítica (sem duplicatas)</td><td class="r">1.480.736</td></tr>
+    <tr><td>− Inconsistentes</td><td class="r bad">− 7</td></tr>
+    <tr><td>− Canal não comparável</td><td class="r bad">− 298.570</td></tr>
+    <tr><td>− Seguimento &lt; 90 dias</td><td class="r bad">− 139.233</td></tr>
+    <tr class="hl"><td><strong>Elegíveis (análise principal)</strong></td><td class="r good"><strong>1.042.926</strong></td></tr>
+  </table>
+  <div class="mt alert">Pipeline reexecutado por agente de IA — mesmos SHA-256 · <strong>"reproduzido com ressalvas"</strong></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
-<!-- 10. Pares ajustados e D14 (C, 1:00) -->
-<section class="slide" data-bloco="7" data-quem="C" data-tempo="1:00">
-  <h1>Pares com Presencial: o Tapa-Buraco decide (D14)</h1>
-  <div class="cols">
-    <div class="fig"><figure><img src="../../resultados/figuras/06_comparacao_pares_ajustada.png" width="720" alt="Delta de Cliff combinado e razão de chances de Mantel-Haenszel por par de canais; os pares com Presencial estão marcados como inconclusivo"></figure></div>
-    <div class="txt"><p class="legenda alerta"><b>Pares com Presencial: inconclusivos nas duas medidas.</b> O delta é puxado pelo Tapa-Buraco e o OR (14 a 19) pela JARI; nenhum dos dois descreve o canal. 156 × Presencial (2 serviços): não interpretar.</p></div>
+<!-- 7. Resultado global (B, 0:45) -->
+<section class="slide" data-bloco="5" data-quem="B">
+  <div class="label">Resultado global</div>
+  <h1>Sem olhar o serviço, <span class="hl">os canais parecem diferentes</span></h1>
+  <div class="gap"></div>
+  <div class="fig-row">
+    <div class="side">
+      <table>
+        <tr><th>Canal</th><th>Mediana</th><th>≤ 90 d</th></tr>
+        <tr><td>Portal</td><td class="good">3 d</td><td class="good">87,0 %</td></tr>
+        <tr><td>PBH APP</td><td class="good">3 d</td><td class="good">90,7 %</td></tr>
+        <tr><td>Telefone 156</td><td class="warn">20 d</td><td class="warn">84,8 %</td></tr>
+        <tr><td>Presencial</td><td class="bad">—</td><td class="bad">10,6 %</td></tr>
+      </table>
+      <div class="alert warn mt2">Presencial: 88 % dos pedidos são recursos à JARI — ficam "em andamento"</div>
+    </div>
+    <div class="fig">
+      <img src="../../resultados/figuras/02_taxa_encerramento_por_canal.png" alt="Taxa de encerramento por canal">
+    </div>
   </div>
-  <ul class="l" style="margin-top:14px">
-    <li>Tapa-Buraco: 217 encerradas no Presencial contra 94.968 no Portal e 133.634 no APP; mediana de 8 dias contra 3 e 1</li>
-    <li>Com outro peso, ou serviço a serviço, o sinal <b>se inverte</b> (Portal mais lento em 17 de 20)</li>
-  </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
-<!-- 11. Impacto (C, 1:00 com o slide 12) -->
-<section class="slide" data-bloco="8" data-quem="C" data-tempo="1:00">
-  <h1>Impacto: um contrafactual hipotético</h1>
-  <p class="destaque">"Se os pedidos de B tivessem o desempenho de A no mesmo serviço": escala de grandeza, não economia</p>
-  <figure><img src="../../resultados/figuras/07_impacto_por_par.png" width="800" alt="Diferença de mediana por par de canais, ponderada pelo volume, com intervalo de confiança de 95%"></figure>
-  <ul class="l" style="margin-top:10px">
-    <li>Portal × PBH APP (B = APP): APP mais rápido, −1,69 dia por pedido (diferença de mediana por serviço, ponderada); −186.607 dias de espera por ano</li>
-    <li>Com o 156 (B): +2,31 dias frente ao Portal e +2,69 frente ao APP; pares com Presencial ficam fora</li>
+<!-- 8. A diferença está no serviço (C, 1:30) -->
+<section class="slide" data-bloco="6" data-quem="C">
+  <div class="label">Resultado principal</div>
+  <h1>A diferença está no <span class="hl">serviço, não no canal</span></h1>
+  <div class="gap"></div>
+  <div class="fig-row">
+    <div class="side">
+      <ul class="pts">
+        <li><strong>Proporção:</strong> V de Cramér 0,51 → 0,040 no mesmo serviço</li>
+        <li><strong>Tempo:</strong> ε² 0,123 → 0,005 mesmo sem o Presencial</li>
+        <li class="warn"><strong>Confusão:</strong> cada canal atende serviços diferentes</li>
+      </ul>
+    </div>
+    <div class="fig">
+      <img src="../../resultados/figuras/05_servico_x_canal.png" alt="Mapa de calor serviço × canal">
+    </div>
+  </div>
+  <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
+</section>
+
+<!-- 9. Decisão sobre hipóteses (C) -->
+<section class="slide" data-bloco="6" data-quem="C">
+  <div class="label">Decisão sobre hipóteses</div>
+  <h1>Há diferenças estatísticas — <span class="hl">nenhuma é relevante</span></h1>
+  <div class="gap"></div>
+  <ul class="pts">
+    <li>Testes globais e por par dentro do serviço: <strong>rejeitam</strong> (Holm &lt; 0,05)</li>
+    <li>Teste dos sinais: tempo em 4 pares; proporção só em <strong>Portal × APP</strong></li>
+    <li>Sem Presencial: delta de Cliff <strong>desprezível</strong> · diferença de risco mediana &lt; 1 p.p.</li>
+    <li class="bad">Portal × APP é o mais robusto — APP encerra mais em 94 de 159 serviços</li>
   </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
+</section>
+
+<!-- 10. D14 (C, 1:00) -->
+<section class="slide" data-bloco="7" data-quem="C">
+  <div class="label">Pares com Presencial · D14</div>
+  <h1>Tapa-Buraco decide — <span class="hl">resultado inconclusivo</span></h1>
+  <div class="gap"></div>
+  <div class="fig-row">
+    <div class="fig">
+      <img src="../../resultados/figuras/06_comparacao_pares_ajustada.png" alt="Delta por par de canais">
+    </div>
+    <div class="side">
+      <div class="card warn">
+        <div class="cat">D14 — dominância</div>
+        <div class="val">Tapa-Buraco: 44–68 % do peso · sinal inverte com outro peso</div>
+      </div>
+      <div class="card warn">
+        <div class="cat">156 × Presencial</div>
+        <div class="val">2 serviços · não interpretar</div>
+      </div>
+      <div class="alert">Portal e APP × Presencial: <strong>inconclusivos</strong></div>
+    </div>
+  </div>
+  <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
+</section>
+
+<!-- 11. Impacto (C, 1:00) -->
+<section class="slide" data-bloco="8" data-quem="C">
+  <div class="label">Impacto</div>
+  <h1>Contrafactual hipotético — <span class="hl">escala de grandeza</span></h1>
+  <div class="gap"></div>
+  <div class="fig-row">
+    <div class="fig">
+      <img src="../../resultados/figuras/07_impacto_por_par.png" alt="Impacto por par de canais">
+    </div>
+    <div class="side">
+      <ul class="pts">
+        <li><strong>Portal → APP:</strong> APP encerra −1,69 d/pedido · −187 mil dias/ano</li>
+        <li><strong>156:</strong> +2,31 d frente ao Portal; +2,69 frente ao APP</li>
+        <li class="warn">Pares com Presencial: <strong>excluídos</strong> (D14)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
 </section>
 
 <!-- 12. O que não se pode afirmar (C) -->
-<section class="slide" data-bloco="8" data-quem="C" data-tempo="1:00">
-  <h1>O que não se pode afirmar</h1>
-  <ul class="l">
-    <li>Que mudar de canal acelera o atendimento: <b>associação, não causa</b></li>
-    <li>Que o Presencial encerra menos ou é mais lento no mesmo serviço</li>
-    <li class="alerta"><b>Encerrada não é resolvida:</b> é encerramento administrativo (K1; McNamara: medimos o que é fácil)</li>
-    <li>Que os "dias de espera por ano" sejam economia de tempo</li>
-    <li>Que o Portal ou o APP sejam "rápidos" ou "lentos" como software: o tempo é do processo (K6)</li>
-    <li>Nada fora de BH, de mai/2020 a jul/2023 e dos serviços com ao menos 2 canais comparáveis</li>
+<section class="slide" data-bloco="8" data-quem="C">
+  <div class="label">Limites</div>
+  <h1>O que <span class="hl">não</span> se pode afirmar</h1>
+  <div class="gap"></div>
+  <ul class="pts">
+    <li class="bad">Que mudar de canal <strong>acelera</strong> o atendimento — associação, não causa</li>
+    <li class="bad">Que "encerrada" significa <strong>resolvida</strong> — é encerramento administrativo (K1)</li>
+    <li class="bad">Que os 187 mil dias sejam <strong>economia real</strong> de tempo</li>
+    <li class="bad">Resultado válido fora de BH ou de mai/2020 a jul/2023</li>
   </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
 </section>
 
-<!-- 13. Ameaças (B, 0:45 com o slide 14) -->
-<section class="slide" data-bloco="9" data-quem="B" data-tempo="0:45">
-  <h1>Ameaças à validade: 21, dos 4 tipos</h1>
-  <div class="grade alta">
-    <div class="chip"><b>Conclusão (C1 a C7):</b> n da ordem de 10<sup>6</sup>; um serviço domina (C2); hipóteses escritas depois dos resultados (C6)</div>
-    <div class="chip"><b>Interna (I1 a I4):</b> confusão pelo serviço (I1); autosseleção do canal (I2); pedidos recentes ainda abertos (I3)</div>
-    <div class="chip"><b>Construto (K1 a K6):</b> encerrada não é resolvida (K1); tempo do órgão executor, não do software (K6)</div>
-    <div class="chip"><b>Externa (E1 a E4):</b> só BH, mai/2020 a jul/2023 (E1); poucos serviços comuns com o Presencial (E3)</div>
+<!-- 13. Ameaças (B, 0:45) -->
+<section class="slide" data-bloco="9" data-quem="B">
+  <div class="label">Ameaças à validade</div>
+  <h1><span class="hl">21 ameaças</span> — nenhuma tratada como resolvida</h1>
+  <div class="gap"></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="cat">Conclusão (C1–C7)</div>
+      <div class="val">n ≈ 10⁶ · um serviço domina o Presencial (C2) · hipóteses pós-resultados (C6)</div>
+    </div>
+    <div class="card">
+      <div class="cat">Interna (I1–I4)</div>
+      <div class="val">Confusão pelo serviço (I1) · autosseleção do canal (I2) · pedidos recentes abertos (I3)</div>
+    </div>
+    <div class="card">
+      <div class="cat">Construto (K1–K6)</div>
+      <div class="val">Encerrada ≠ resolvida (K1) · tempo do órgão, não do software (K6)</div>
+    </div>
+    <div class="card">
+      <div class="cat">Externa (E1–E4)</div>
+      <div class="val">Só BH, mai/2020–jul/2023 (E1) · poucos serviços com Presencial (E3)</div>
+    </div>
   </div>
-  <p class="destaque">As mais sérias: I1, C2, K1 e E1. Nenhuma é tratada como resolvida.</p>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
 <!-- 14. Conceitos da disciplina (B) -->
-<section class="slide" data-bloco="9" data-quem="B" data-tempo="0:45">
-  <h1>Conceitos da disciplina aplicados</h1>
-  <ul class="l">
-    <li><b>Goodhart e Campbell:</b> se a taxa de encerramento virasse meta, poderia ser "jogada"</li>
-    <li><b>McNamara:</b> medir só a data de encerramento e ignorar a resolução e a satisfação</li>
-    <li><b>Métrica de processo:</b> tempo de encerramento, análogo a lead time e MTTR</li>
-    <li><b>Escalas:</b> tempo em razão (mediana e testes de postos); encerrada em 90 dias, nominal</li>
-    <li><b>Confusão e estratificação:</b> o serviço como controle (JARI, Tapa-Buraco)</li>
+<section class="slide" data-bloco="9" data-quem="B">
+  <div class="label">Conceitos da disciplina</div>
+  <h1>GQM, Goodhart e <span class="hl">medição de processos</span></h1>
+  <div class="gap"></div>
+  <ul class="pts">
+    <li><strong>Goodhart / McNamara:</strong> taxa de encerramento como meta pode ser "jogada"</li>
+    <li><strong>GQM:</strong> objetivo → Q1–Q4 → métricas de tempo e proporção</li>
+    <li><strong>Métrica de processo:</strong> tempo de encerramento ≈ lead time / MTTR</li>
+    <li><strong>Estratificação:</strong> serviço como controle — JARI, Tapa-Buraco</li>
   </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
-<!-- 15. Reaproveitamento dos labs (B, 0:15) -->
-<section class="slide" data-bloco="10" data-quem="B" data-tempo="0:15">
-  <h1>O que veio dos laboratórios anteriores</h1>
+<!-- 15. Reaproveitamento (B, 0:15) -->
+<section class="slide" data-bloco="10" data-quem="B">
+  <div class="label">Reaproveitamento</div>
+  <h1>O que veio dos <span class="hl">laboratórios anteriores</span></h1>
+  <div class="gap"></div>
   <table>
-    <tr><th>Lab</th><th>Reaproveitado (conceito)</th><th>Novo no LAB05</th></tr>
+    <tr><th>Lab</th><th>Conceito reaproveitado</th><th>O que é novo</th></tr>
     <tr><td>Lab01</td><td>Coleta via API</td><td>Cliente do CKAN, 1 req/s</td></tr>
-    <tr><td>Lab02</td><td>Desenho de experimento</td><td class="alerta">Substituído: estudo observacional</td></tr>
-    <tr><td>Lab03</td><td>Métricas de operação</td><td>Tempo de encerramento ≈ lead time</td></tr>
-    <tr><td>Lab04</td><td>Teste, efeito e painel</td><td>Testes não paramétricos e por serviço</td></tr>
+    <tr><td>Lab02</td><td class="warn">Desenho de experimento</td><td class="warn">Substituído: estudo observacional</td></tr>
+    <tr><td>Lab03</td><td>Métricas de operação</td><td>Tempo ≈ lead time / MTTR</td></tr>
+    <tr><td>Lab04</td><td>Teste, efeito e painel</td><td>Testes não paramétricos e estratificados</td></tr>
   </table>
-  <p class="sub" style="margin-top:18px">A simulação de poder do Lab04 não se aplica: usamos todas as solicitações publicadas.</p>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="foot"><span class="who">B — Guilherme</span><span class="num"></span></div>
 </section>
 
-<!-- 16. Recomendação e pendências (A, 0:30) -->
-<section class="slide" data-bloco="11" data-quem="A" data-tempo="0:30">
-  <h1>Recomendação ao gestor e o que falta</h1>
-  <ul class="l">
-    <li><b>Gestão:</b> a diferença <b>global</b> está em boa parte em qual serviço cada canal atende; investigar primeiro Tapa-Buraco, Iluminação Pública e JARI</li>
-    <li><b>Cidadão:</b> Portal e APP, pouca diferença; o 156 é um pouco mais lento</li>
-    <li><b>Cautela (Goodhart, leitura nossa):</b> se a taxa de encerramento virar meta, acompanhar também a resolução. Encerrar não é resolver.</li>
-    <li class="alerta"><b>Pendente:</b> validação específica do desenho; registro escrito da aprovação (P16, P15)</li>
+<!-- 16. Recomendação (A, 0:30) -->
+<section class="slide" data-bloco="11" data-quem="A">
+  <div class="label">Recomendação ao gestor</div>
+  <h1>Investigar o <span class="hl">serviço, não o canal</span></h1>
+  <div class="gap"></div>
+  <ul class="pts">
+    <li><strong>Prioridade:</strong> Tapa-Buraco, Iluminação Pública e JARI</li>
+    <li><strong>Portal × APP:</strong> diferença pequena — pouco ganho em redirecionar</li>
+    <li class="warn">Se a taxa de encerramento virar meta: acompanhar <strong>resolução</strong>, não só encerramento</li>
   </ul>
-  <div class="rodape"><span></span><span class="num"></span></div>
+  <div class="mt alert">Validação do desenho (P16) e registro escrito do professor (P15) — pendentes</div>
+  <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
 </section>
 
 </div></div>
 
 <script>
 (function () {
-  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
-  var quadro = document.getElementById("quadro");
-  var atual = 0;
+  var slides = [].slice.call(document.querySelectorAll(".slide"));
+  var frame  = document.getElementById("frame");
+  var cur    = 0;
 
   slides.forEach(function (s, i) {
     var n = s.querySelector(".num");
-    if (n) { n.textContent = (i + 1) + " / " + slides.length; }
+    if (n) n.textContent = (i + 1) + " / " + slides.length;
   });
 
-  function ajustar() {
+  function resize() {
     var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-    quadro.style.transform = "scale(" + k + ")";
+    frame.style.transform = "scale(" + k + ")";
   }
 
-  function mostrar(i) {
-    atual = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach(function (s, j) { s.classList.toggle("ativo", j === atual); });
-    try { history.replaceState(null, "", "#" + (atual + 1)); } catch (e) {}
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("on", j === cur); });
+    try { history.replaceState(null, "", "#" + (cur + 1)); } catch (e) {}
   }
 
   document.addEventListener("keydown", function (e) {
     var k = e.key;
-    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ") { e.preventDefault(); mostrar(atual + 1); }
-    else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") { e.preventDefault(); mostrar(atual - 1); }
-    else if (k === "Home") { mostrar(0); }
-    else if (k === "End") { mostrar(slides.length - 1); }
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ") { e.preventDefault(); go(cur + 1); }
+    else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (k === "Home") go(0);
+    else if (k === "End")  go(slides.length - 1);
   });
-  window.addEventListener("resize", ajustar);
 
-  var inicio = parseInt((location.hash || "").replace("#", ""), 10);
-  ajustar();
-  mostrar(isNaN(inicio) ? 0 : inicio - 1);
+  window.addEventListener("resize", resize);
+  var h = parseInt((location.hash || "").replace("#", ""), 10);
+  resize();
+  go(isNaN(h) ? 0 : h - 1);
 })();
 </script>
 </body>

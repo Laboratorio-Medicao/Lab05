@@ -72,16 +72,25 @@
   td.bad  { color: var(--bad); }
   tr.hl td { background: rgba(56,189,248,0.07); }
 
-  /* Figure layout — coluna: imagem em cima, texto embaixo */
-  .fig-row { display: flex; flex-direction: column; gap: 12px; }
-  .fig-row .fig { order: -1; display: flex; justify-content: center; }
-  .fig-row .fig img { max-width: 100%; max-height: 240px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
-  .fig-row .side { display: flex; flex-direction: column; gap: 8px; }
-  .fig-row .side ul.pts { gap: 8px; }
-  .fig-row .side ul.pts li { font-size: 22px; line-height: 1.25; }
-  .fig-row .side table { font-size: 18px; }
-  .fig-row .side td, .fig-row .side th { padding: 6px 12px; }
-  .fig-row .side .alert, .fig-row .side .alert-bad { font-size: 20px; padding: 10px 14px; }
+  /* Figure layout — linha: imagem à esquerda, texto à direita */
+  .fig-row { display: flex; flex-direction: row; align-items: center; gap: 36px; flex: 1; min-height: 0; }
+  .fig-row .fig { order: -1; flex: 1.55 1 0; min-width: 0; display: flex; justify-content: center; }
+  .fig-row .fig img { max-width: 100%; max-height: 480px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
+  .fig-row .side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .fig-row .side ul.pts { gap: 18px; }
+  .fig-row .side ul.pts li { font-size: 24px; line-height: 1.3; }
+  .fig-row .side table { font-size: 21px; }
+  .fig-row .side td, .fig-row .side th { padding: 9px 10px; }
+  .fig-row .side th { font-size: 16px; }
+  .fig-row .side .card { padding: 14px 16px; }
+  .fig-row .side .card .val { font-size: 21px; }
+  .fig-row .side .alert, .fig-row .side .alert-bad { font-size: 20px; padding: 12px 14px; }
+  /* Gráfico largo: mais espaço para a figura */
+  .fig-row.wide .fig { flex-grow: 1.9; }
+  /* Gráfico muito largo: figura em cima, texto em duas colunas embaixo */
+  .fig-row.stack { flex-direction: column; align-items: stretch; gap: 22px; }
+  .fig-row.stack .fig img { max-height: 330px; }
+  .fig-row.stack .side ul.pts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; }
   .fig-full { display: flex; align-items: center; justify-content: center; }
   .fig-full img { max-width: 100%; max-height: 420px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
 
@@ -104,7 +113,7 @@
   .cover-line { width: 80px; height: 4px; background: var(--accent); border-radius: 2px; margin: 24px 0; }
 
   /* Space util */
-  .gap { margin-top: 20px; }
+  .gap { margin-top: 32px; }
   .mt { margin-top: 20px; }
   .mt2 { margin-top: 10px; }
 
@@ -113,7 +122,7 @@
     html, body { background: #000; height: auto; }
     #stage { position: static; display: block; }
     #frame { width: auto; height: auto; transform: none !important; }
-    .slide, .slide.on { display: flex; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
+    .slide, .slide.on { display: flex; flex-direction: column; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
   }
 </style>
 </head>
@@ -146,13 +155,12 @@
       <div class="desc">solicitações elegíveis analisadas</div>
     </div>
     <div class="stat">
-      <div class="n">2026</div>
-      <div class="desc">Portal no ar desde mai/2020 (SYDLE ONE)</div>
+      <div class="n">mai/2020</div>
+      <div class="desc">Portal no ar (SYDLE ONE)</div>
     </div>
   </div>
-  <div class="gap"></div>
-  <ul class="pts mt">
-    <li><strong>O que medimos:</strong> tempo do processo de atendimento — não a velocidade do software</li>
+  <ul class="pts gap">
+    <li><strong>O que medimos:</strong> tempo do processo de atendimento, não do software</li>
     <li class="warn"><strong>K6:</strong> o tempo depende do órgão executor; contraste de software = Portal × APP</li>
   </ul>
   <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
@@ -207,12 +215,12 @@
   <div class="label">Dados e ética</div>
   <h1>Dados abertos, <span class="hl">coletados com ética</span></h1>
   <div class="gap"></div>
-  <div class="fig-row">
+  <div class="fig-row stack">
     <div class="side">
       <ul class="pts">
         <li><strong>Fonte:</strong> CKAN da PBH, CC-BY, 10 CSVs</li>
         <li><strong>Coleta:</strong> API, 1 req/s, user-agent identificado</li>
-        <li><strong>Privacidade:</strong> endereço e coords descartados na leitura</li>
+        <li><strong>Privacidade:</strong> endereço e coords descartados</li>
         <li><strong>74 testes</strong> automatizados cobrem essas garantias</li>
       </ul>
     </div>
@@ -245,7 +253,7 @@
   <div class="label">Resultado global</div>
   <h1>Sem olhar o serviço, <span class="hl">os canais parecem diferentes</span></h1>
   <div class="gap"></div>
-  <div class="fig-row">
+  <div class="fig-row wide">
     <div class="side">
       <table>
         <tr><th>Canal</th><th>Mediana</th><th>≤ 90 d</th></tr>
@@ -254,7 +262,7 @@
         <tr><td>Telefone 156</td><td class="warn">20 d</td><td class="warn">84,8 %</td></tr>
         <tr><td>Presencial</td><td class="bad">—</td><td class="bad">10,6 %</td></tr>
       </table>
-      <div class="alert warn mt2">Presencial: 88 % dos pedidos são recursos à JARI — ficam "em andamento"</div>
+      <div class="alert warn mt2">Presencial: 88 % são recursos à JARI, que ficam "em andamento"</div>
     </div>
     <div class="fig">
       <img src="../../resultados/figuras/02_taxa_encerramento_por_canal.png" alt="Taxa de encerramento por canal">
@@ -302,7 +310,7 @@
   <div class="label">Pares com Presencial · D14</div>
   <h1>Tapa-Buraco decide — <span class="hl">resultado inconclusivo</span></h1>
   <div class="gap"></div>
-  <div class="fig-row">
+  <div class="fig-row wide">
     <div class="fig">
       <img src="../../resultados/figuras/06_comparacao_pares_ajustada.png" alt="Delta por par de canais">
     </div>
@@ -315,7 +323,7 @@
         <div class="cat">156 × Presencial</div>
         <div class="val">2 serviços · não interpretar</div>
       </div>
-      <div class="alert">Portal e APP × Presencial: <strong>inconclusivos</strong></div>
+      <div class="alert">Portal/APP × Presencial: <strong>inconclusivos</strong></div>
     </div>
   </div>
   <div class="foot"><span class="who">C — Arthur</span><span class="num"></span></div>
@@ -326,14 +334,14 @@
   <div class="label">Impacto</div>
   <h1>Contrafactual hipotético — <span class="hl">escala de grandeza</span></h1>
   <div class="gap"></div>
-  <div class="fig-row">
+  <div class="fig-row stack">
     <div class="fig">
       <img src="../../resultados/figuras/07_impacto_por_par.png" alt="Impacto por par de canais">
     </div>
     <div class="side">
-      <ul class="pts">
-        <li><strong>Portal → APP:</strong> APP encerra −1,69 d/pedido · −187 mil dias/ano</li>
-        <li><strong>156:</strong> +2,31 d frente ao Portal; +2,69 frente ao APP</li>
+      <ul class="pts" style="grid-template-columns: 1fr">
+        <li><strong>Portal → APP:</strong> −1,69 d/pedido · −187 mil dias/ano</li>
+        <li><strong>156:</strong> +2,31 d vs. Portal · +2,69 d vs. APP</li>
         <li class="warn">Pares com Presencial: <strong>excluídos</strong> (D14)</li>
       </ul>
     </div>
@@ -418,7 +426,7 @@
   <ul class="pts">
     <li><strong>Prioridade:</strong> Tapa-Buraco, Iluminação Pública e JARI</li>
     <li><strong>Portal × APP:</strong> diferença pequena — pouco ganho em redirecionar</li>
-    <li class="warn">Se a taxa de encerramento virar meta: acompanhar <strong>resolução</strong>, não só encerramento</li>
+    <li class="warn">Se encerramento virar meta, acompanhar também a <strong>resolução</strong></li>
   </ul>
   <div class="mt alert">Validação do desenho (P16) e registro escrito do professor (P15) — pendentes</div>
   <div class="foot"><span class="who">A — Marcos</span><span class="num"></span></div>
